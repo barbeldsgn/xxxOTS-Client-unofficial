@@ -1,0 +1,9 @@
+/*
+!.gitignore
+!.github/
+!xxxotsrc.lua
+!barbel_mods/
+.DS_Store
+._*
+*.bak
+*_old*

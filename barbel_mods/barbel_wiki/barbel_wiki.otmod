@@ -1,0 +1,9 @@
+Module
+  name: barbel_wiki
+  description: Wspolna baza danych wiki XXXOTS (BarbelWiki)
+  author: barbel
+  sandboxed: false
+  autoload: false
+  reloadable: true
+  scripts: [ barbel_wiki ]
+  @onUnload: _G.BarbelWiki = nil

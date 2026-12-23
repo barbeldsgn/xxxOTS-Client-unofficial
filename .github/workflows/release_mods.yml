@@ -1,0 +1,87 @@
+name: Release BarbelMods (reczny Y+1 / X+1)
+
+on:
+  push:
+    tags:
+      - 'v*.*.*'
+  workflow_dispatch:
+    inputs:
+      bump:
+        description: 'Ktory numer wersji podbic? (minor = Y+1, major = X+1, patch = Z+1)'
+        required: true
+        type: choice
+        default: minor
+        options:
+          - minor
+          - patch
+          - major
+      notes:
+        description: 'Krotki opis zmian do Release (opcjonalnie)'
+        required: false
+        type: string
+        default: 'Aktualizacja modulow BarbelMods.'
+
+permissions:
+  contents: write
+
+concurrency:
+  group: barbel-mods-release
+  cancel-in-progress: false
+
+jobs:
+  release-mods:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Resolve or create version tag
+        env:
+          EVENT_NAME: ${{ github.event_name }}
+          BUMP_TYPE: ${{ github.event.inputs.bump || 'minor' }}
+          NOTES_INPUT: ${{ github.event.inputs.notes || '' }}
+        run: |
+          set -euo pipefail
+          if [[ "${EVENT_NAME}" == "push" ]]; then
+            RELEASE_TAG="${GITHUB_REF_NAME}"
+            RELEASE_NOTES="Wydanie ${RELEASE_TAG}."
+          else
+            LAST_TAG=$(git tag --list 'v*.*.*' --sort=-v:refname | head -n 1)
+            if [[ -z "${LAST_TAG}" ]]; then
+              MAJOR=1; MINOR=1; PATCH=0
+            else
+              VER="${LAST_TAG#v}"
+              IFS='.' read -r MAJOR MINOR PATCH <<< "${VER}"
+            fi
+
+            case "${BUMP_TYPE}" in
+              major) RELEASE_TAG="v$((MAJOR + 1)).0.0" ;;
+              minor) RELEASE_TAG="v${MAJOR}.$((MINOR + 1)).0" ;;
+              patch) RELEASE_TAG="v${MAJOR}.${MINOR}.$((PATCH + 1))" ;;
+            esac
+
+            git tag "${RELEASE_TAG}"
+            git push origin "${RELEASE_TAG}"
+            RELEASE_NOTES="${NOTES_INPUT:-Aktualizacja modulow BarbelMods (${RELEASE_TAG}).}"
+          fi
+
+          echo "RELEASE_TAG=${RELEASE_TAG}" >> "$GITHUB_ENV"
+          echo "RELEASE_NOTES=${RELEASE_NOTES}" >> "$GITHUB_ENV"
+
+      - name: Build delta mods-manifest.json
+        run: |
+          python3 .github/scripts/build_manifest.py \
+            --repo "${{ github.repository }}" \
+            --tag "${{ env.RELEASE_TAG }}" \
+            --out mods-manifest.json
+
+      - name: Publish GitHub Release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: "BarbelMods ${{ env.RELEASE_TAG }}"
+          body: ${{ env.RELEASE_NOTES }}
+          make_latest: true
+          files: mods-manifest.json

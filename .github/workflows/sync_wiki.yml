@@ -1,0 +1,92 @@
+name: Auto-Sync BarbelWiki (co 30 min)
+
+on:
+  schedule:
+    - cron: '*/30 * * * *'
+  workflow_dispatch:
+    inputs:
+      force_release:
+        description: 'Wymuś Release i mods-manifest.json nawet bez zmian w wiki'
+        required: false
+        type: boolean
+        default: false
+
+permissions:
+  contents: write
+
+concurrency:
+  group: barbel-mods-release
+  cancel-in-progress: false
+
+jobs:
+  sync-wiki:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v5
+        with:
+          fetch-depth: 0
+
+      - name: Sync wiki-data.js -> barbel_wiki
+        run: python3 .github/scripts/sync_wiki.py --out ./barbel_mods/barbel_wiki
+
+      - name: Check for wiki changes
+        id: diff
+        env:
+          FORCE_RELEASE: ${{ github.event.inputs.force_release || 'false' }}
+        run: |
+          if [[ -n "$(git status --porcelain barbel_mods/barbel_wiki)" ]]; then
+            echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+          elif [[ "${FORCE_RELEASE}" == "true" ]]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "should_release=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "should_release=false" >> "$GITHUB_OUTPUT"
+            echo "Brak zmian w wiki — koncze bez nowego Release."
+          fi
+
+      - name: Commit to main and bump Z+1 tag
+        if: steps.diff.outputs.should_release == 'true'
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          LAST_TAG=$(git tag --list 'v*.*.*' --sort=-v:refname | head -n 1)
+          if [[ -z "${LAST_TAG}" ]]; then
+            NEXT_TAG="v1.1.1"
+          else
+            VER="${LAST_TAG#v}"
+            IFS='.' read -r MAJOR MINOR PATCH <<< "${VER}"
+            NEXT_TAG="v${MAJOR}.${MINOR}.$((PATCH + 1))"
+          fi
+
+          if [[ "${{ steps.diff.outputs.changed }}" == "true" ]]; then
+            git add barbel_mods/barbel_wiki
+            git commit -m "Auto-sync BarbelWiki (${NEXT_TAG})"
+            git push origin HEAD:main
+          fi
+
+          git tag "${NEXT_TAG}"
+          git push origin "${NEXT_TAG}"
+          echo "RELEASE_TAG=${NEXT_TAG}" >> "$GITHUB_ENV"
+
+      - name: Build delta mods-manifest.json
+        if: steps.diff.outputs.should_release == 'true'
+        run: |
+          python3 .github/scripts/build_manifest.py \
+            --repo "${{ github.repository }}" \
+            --tag "${{ env.RELEASE_TAG }}" \
+            --out mods-manifest.json
+
+      - name: Publish GitHub Release
+        if: steps.diff.outputs.should_release == 'true'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ env.RELEASE_TAG }}
+          name: "BarbelMods ${{ env.RELEASE_TAG }}"
+          body: "Automatyczna aktualizacja danych BarbelWiki."
+          make_latest: true
+          files: mods-manifest.json
