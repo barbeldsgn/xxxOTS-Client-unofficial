@@ -1,4 +1,3 @@
-cat <<'EOF' > .github/workflows/sync_wiki.yml
 name: Auto-Sync Wiki (co 30 min)
 
 on:
@@ -91,4 +90,3 @@ jobs:
           body: "Automatyczna aktualizacja danych BarbelWiki."
           make_latest: true
           files: mods-manifest.json
-EOF
