@@ -4,6 +4,7 @@
 
 **Nieoficjalny pakiet modów oraz automatycznie synchronizowana biblioteka danych `BarbelWiki` dla klienta XXXOTS**  
 OTClient (Lua) &nbsp;·&nbsp; Auto-Sync Wiki &nbsp;·&nbsp; Delta Updates (`SHA-256`)
+
 <br>
 ---
 [![Wersja](https://img.shields.io/badge/Wersja-v0.0.1-334155?style=for-the-badge&labelColor=0f172a)](https://github.com/barbeldsgn/xxxOTS-Client-unofficial/releases/latest) [![Changelog](https://img.shields.io/badge/Changelog-v0.0.1-10b981?style=for-the-badge&labelColor=1f2937)](CHANGELOG-v0.0.1.md)
