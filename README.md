@@ -3,7 +3,7 @@
 # xxxOTS-Client-unofficial — `v0.0.1`
 
 **Nieoficjalny pakiet modów oraz automatycznie synchronizowana biblioteka danych `BarbelWiki` dla klienta XXXOTS**  
-OTClient (Lua) &nbsp;·&nbsp; Auto-Sync Wiki (co 30 min) &nbsp;·&nbsp; Delta Updates (`SHA-256`)
+OTClient (Lua) &nbsp;·&nbsp; Auto-Sync Wiki &nbsp;·&nbsp; Delta Updates (`SHA-256`)
 
 <br>
 
