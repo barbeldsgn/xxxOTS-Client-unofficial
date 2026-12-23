@@ -1,4 +1,5 @@
-name: Auto-Sync BarbelWiki (co 30 min)
+cat <<'EOF' > .github/workflows/sync_wiki.yml
+name: Auto-Sync Wiki (co 30 min)
 
 on:
   schedule:
@@ -86,7 +87,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.RELEASE_TAG }}
-          name: "BarbelMods ${{ env.RELEASE_TAG }}"
+          name: "xxxOTS-Client-unofficial-${{ env.RELEASE_TAG }}"
           body: "Automatyczna aktualizacja danych BarbelWiki."
           make_latest: true
           files: mods-manifest.json
+EOF

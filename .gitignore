@@ -1,6 +1,12 @@
 /*
 !.gitignore
 !.github/
+!README.md
+!LICENSE
+!LICENSE.md
+!CHANGELOG*.md
+!changelog*.md
+!changelogs/
 !xxxotsrc.lua
 !barbel_mods/
 .DS_Store

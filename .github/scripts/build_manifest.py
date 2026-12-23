@@ -35,7 +35,7 @@ def main():
             if not path.is_file():
                 continue
             name = path.name
-            if name.startswith(".") or name.endswith((".py", ".bak")):
+            if name.startswith(".") or name.lower().endswith((".py", ".bak", ".md")):
                 continue
             candidates.append(path)
 
