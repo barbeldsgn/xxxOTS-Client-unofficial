@@ -12,7 +12,7 @@ OTClient (Lua) &nbsp;·&nbsp; Auto-Sync Wiki &nbsp;·&nbsp; Delta Updates (`SHA-
 
 [![Launcher](https://img.shields.io/badge/Launcher-xxxOTS--Launcher--unofficial-0284c7?style=for-the-badge&labelColor=0f172a&logo=github&logoColor=white)](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial)
 
-
+<br>
 
 [📥 Najnowszy Release](https://github.com/barbeldsgn/xxxOTS-Client-unofficial/releases/latest) &nbsp;·&nbsp; [📋 Pełny Changelog](CHANGELOG-v0.0.1.md) &nbsp;·&nbsp; [🚀 Pobierz Launcher](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial) &nbsp;·&nbsp; [📄 Licencja](LICENSE.md)
 
