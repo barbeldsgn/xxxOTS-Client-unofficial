@@ -8,15 +8,14 @@ OTClient (Lua) &nbsp;·&nbsp; Auto-Sync Wiki (co 30 min) &nbsp;·&nbsp; Delta Up
 <br>
 
 [![Wersja](https://img.shields.io/badge/Wersja-v0.0.1-334155?style=for-the-badge&labelColor=0f172a)](https://github.com/barbeldsgn/xxxOTS-Client-unofficial/releases/latest)
-[![Najnowszy Release](https://img.shields.io/badge/Release-Pobierz-f59e0b?style=for-the-badge&labelColor=1f2937)](https://github.com/barbeldsgn/xxxOTS-Client-unofficial/releases/latest)
-[![Wiki Sync](https://img.shields.io/badge/Wiki%20Sync-co%2030%20min-10b981?style=for-the-badge&labelColor=1f2937)](https://github.com/barbeldsgn/xxxOTS-Client-unofficial/actions)
+
+[![Changelog](https://img.shields.io/badge/Windows%20Changelog-v1.1.0-10b981?style=for-the-badge&labelColor=1f2937)](CHANGELOG-v0.0.1.md)
 
 [![Launcher](https://img.shields.io/badge/Launcher-xxxOTS--Launcher--unofficial-0284c7?style=for-the-badge&labelColor=0f172a&logo=github&logoColor=white)](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial)
-[![Manifest](https://img.shields.io/badge/Delta-mods--manifest.json-8b5cf6?style=for-the-badge&labelColor=1f2937)](https://github.com/barbeldsgn/xxxOTS-Client-unofficial/releases/latest)
 
 <br>
 
-[📥 Najnowszy Release](https://github.com/barbeldsgn/xxxOTS-Client-unofficial/releases/latest) &nbsp;·&nbsp; [🚀 Pobierz Launcher](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial) &nbsp;·&nbsp; [🧩 API BarbelWiki](#-szybki-start-z-api-barbelwiki) &nbsp;·&nbsp; [📄 Licencja](LICENSE.md)
+[📥 Najnowszy Release](https://github.com/barbeldsgn/xxxOTS-Client-unofficial/releases/latest) &nbsp;·&nbsp; [📋 Pełny Changelog](CHANGELOG-v0.0.1.md) &nbsp;·&nbsp; [🚀 Pobierz Launcher](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial) &nbsp;·&nbsp; [📄 Licencja](LICENSE.md)
 
 </div>
 
@@ -78,94 +77,10 @@ System został zaprojektowany tak, aby gracz pobierał **wyłącznie zmienione p
 
 ---
 
-## 📂 Struktura projektu
-
-```text
-mods/
-├── xxxotsrc.lua                           # Punkt startowy ładowany przez OTClient
-├── barbel_mods/
-│   ├── loader.lua                         # Główny loader modułów BarbelMods
-│   └── barbel_wiki/
-│       ├── barbel_wiki.otmod              # Definicja modułu OTClient
-│       ├── barbel_wiki.lua                # API, lazy-loading, cache i helpery Lua
-│       ├── manifest.lua                   # Auto-generowany rejestr modułów, aliasów i grup
-│       ├── modules/                       # Auto-generowane moduły danych z wiki-data.js
-│       ├── groups/                        # Podgrupy (bosses, monsters, equipment, weapons, npcs)
-│       └── custom/
-│           └── astral-sources-info.lua    # Stała baza 72 składników do imbuementów
-├── changelogs/                            # Pliki changelog-vX.Y.Z.md wyzwalające Release
-├── README.md                              # Dokumentacja projektu
-└── LICENSE.md                             # Licencja
-```
-
----
-
-## 🧩 Szybki start z API `BarbelWiki`
-
-Po załadowaniu modułu globalny obiekt `BarbelWiki` jest dostępny w każdym skrypcie Lua oraz w konsoli klienta (`Ctrl+T`):
-
-```lua
--- Potwory i bossy (wielkość liter nie ma znaczenia)
-local mob = BarbelWiki.getMonster("Demon")
-local bestElem, resist = BarbelWiki.getBestElement("Demon")
-local immune = BarbelWiki.isImmuneTo("Demon", "fire")
-
--- Przedmioty, EQ, BiS, Kuźnia, Bossiero
-local item, itemId = BarbelWiki.getItem("Orc Tooth")
-local eq = BarbelWiki.getEquipment(itemId)
-local bis = BarbelWiki.getBisSet("knight")
-local spot = BarbelWiki.getKuzniaSpot("nazwa expowiska")
-local pool = BarbelWiki.getBossieroPoolByBoss("nazwa bossa")
-
--- Składniki do imbuementów (custom/astral-sources-info.lua)
-local astral = BarbelWiki.getAstralSource("Orc Tooth")
-local allAstral = BarbelWiki.astral_sources
-
--- Bezpośredni lazy-load dowolnego modułu lub podgrupy
-local bosses = BarbelWiki.bosses
-local customMobs = BarbelWiki.getGroup("monsters", "custom")
-```
-
-<details>
-<summary><strong>📖 Pełna lista dostępnych helperów w <code>barbel_wiki.lua</code></strong></summary>
-
-<br>
-
-| Funkcja | Opis |
-| :--- | :--- |
-| `BarbelWiki.get(name)` / `BarbelWiki.<alias>` | Lazy-load dowolnego modułu z `manifest.lua` lub `custom/` |
-| `BarbelWiki.getGroup(group, subName)` | Lazy-load wybranej podgrupy (np. `("monsters", "custom")`) |
-| `BarbelWiki.getMonster(name)` / `getBoss(name)` | Dane potwora lub bossa (case-insensitive) |
-| `BarbelWiki.getBestElement(name)` / `isImmuneTo(name, elem)` | Najlepszy żywioł oraz sprawdzenie odporności (`>= 100%`) |
-| `BarbelWiki.getItem(idOrName)` / `getEquipment(idOrName)` | Wyszukiwanie przedmiotu lub ekwipunku po ID albo nazwie |
-| `BarbelWiki.getCustomItem(idOrName)` / `getWeaponLevel(id)` | Customowe przedmioty oraz poziomy broni |
-| `BarbelWiki.getBisSet(vocKey)` | Zestaw BiS dla wybranej profesji |
-| `BarbelWiki.getBossieroPoolByBoss(bossName)` | Pula Bossiero przypisana do konkretnego bossa |
-| `BarbelWiki.getHuntingTask(monsterName)` | Wpisy Hunting Task dla danego potwora |
-| `BarbelWiki.getKuzniaSpot(spotName)` | Dane expowiska z systemu Kuźni |
-| `BarbelWiki.getNpc(name)` / `getQuest(name)` / `getCommand(cmd)` | Informacje o NPC, questach i komendach serwera |
-| `BarbelWiki.getAstralSource(name)` / `getAstralSources()` | Składniki do imbuementów z `custom/astral-sources-info.lua` |
-
-</details>
-
----
-
-## 🤖 Automatyzacja i wersjonowanie (`vX.Y.Z`)
-
-Projekt korzysta z semantycznego wersjonowania **`vX.Y.Z`** (format wydań: **`xxxOTS-Client-unofficial-vX.Y.Z`**):
-
-| Zmiana | Podbicie wersji | Mechanizm GitHub Actions |
-| :--- | :---: | :--- |
-| Aktualizacja danych z Wiki | `Z+1` *(patch)* | Automat **`Auto-Sync Wiki`** (co 30 min, tylko przy wykryciu zmian) |
-| Nowe mody / funkcje | `Y+1` *(minor)* | Dodanie `changelogs/changelog-vX.Y.Z.md` na `main` lub ręczny workflow |
-| Duże zmiany architektury / klienta | `X+1` *(major)* | Dodanie `changelogs/changelog-vX.Y.Z.md` na `main` lub ręczny workflow |
-
----
-
 ## 📚 Powiązane projekty i dokumentacja
 
 | Zasób | Opis |
 | :--- | :--- |
+| 📋 **[`CHANGELOG-v0.0.1.md`](CHANGELOG-v0.0.1.md)** | Pełna lista zmian w wersji **`v0.0.1`** |
 | 🚀 **[`xxxOTS-Launcher-unofficial`](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial)** | Nieoficjalny launcher (macOS & Windows) z obsługą aktualizacji delta |
-| 📦 **[GitHub Releases](https://github.com/barbeldsgn/xxxOTS-Client-unofficial/releases/latest)** | Najnowsze wydanie oraz plik `mods-manifest.json` |
 | 📄 **[`LICENSE.md`](LICENSE.md)** | Warunki licencji projektu |
