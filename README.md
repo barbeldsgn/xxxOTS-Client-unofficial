@@ -2,23 +2,24 @@
 
 # xxxOTS-Client-unofficial — `v0.0.1`
 
-**Nieoficjalny pakiet modów oraz automatycznie synchronizowana biblioteka danych `BarbelWiki` dla klienta XXXOTS**  
-OTClient (Lua) &nbsp;·&nbsp; Auto-Sync Wiki &nbsp;·&nbsp; Delta Updates (`SHA-256`)
+**Nieoficjalny pakiet modów dla klienta XXXOTS**  
+OTClient &nbsp;·&nbsp; Automatyczne aktualizacje przez Launcher
 
 <br>
 
 [![Wersja](https://img.shields.io/badge/Wersja-v0.0.1-334155?style=for-the-badge&labelColor=0f172a)](https://github.com/barbeldsgn/xxxOTS-Client-unofficial/releases/latest)
 [![Changelog](https://img.shields.io/badge/Changelog-v0.0.1-10b981?style=for-the-badge&labelColor=1f2937)](CHANGELOG.md)
+
 [![Launcher](https://img.shields.io/badge/Launcher-xxxOTS--Launcher--unofficial-0284c7?style=for-the-badge&labelColor=0f172a&logo=github&logoColor=white)](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial)
 
 <br>
 
-[🔄 Delta Updates](#-delta-updates--auto-sync-wiki) &nbsp;·&nbsp; [✨ Co już działa](#-najważniejsze-elementy-v001) &nbsp;·&nbsp; [🗺️ Roadmapa](#️-roadmapa--planowane-funkcje) &nbsp;·&nbsp; [📥 Instalacja](#-instalacja-i-aktualizacje) &nbsp;·&nbsp; [📚 Dokumentacja](#-powiązane-projekty-i-dokumentacja)
+[✨ Co już działa](#co-dziala) &nbsp;·&nbsp; [🗺️ Roadmapa](#roadmapa) &nbsp;·&nbsp; [📥 Instalacja](#instalacja) &nbsp;·&nbsp; [📚 Dokumentacja](#dokumentacja)
 
 </div>
 
 <!-- WIKI_STATUS:START -->
-> 📚 **Ostatnia aktualizacja BarbelWiki:** `2026-12-23` &nbsp;·&nbsp; **Wersja:** `v0.0.1` &nbsp;·&nbsp; **[Changelog](CHANGELOG.md)**
+<p align="center">📚 <strong>Ostatnia aktualizacja BarbelWiki:</strong> <code>2026-12-23</code> &nbsp;·&nbsp; <strong>Wersja:</strong> <code>v0.0.1</code></p>
 <!-- WIKI_STATUS:END -->
 
 ---
@@ -33,41 +34,22 @@ OTClient (Lua) &nbsp;·&nbsp; Auto-Sync Wiki &nbsp;·&nbsp; Delta Updates (`SHA-
 > - Cały projekt działa wyłącznie **po stronie klienta** (folder `mods/`) i został **zvibecodowany** na podstawie publicznie dostępnych danych z wiki serwera oraz struktury OTClienta.
 > - Używasz go na własną odpowiedzialność.
 >
-> **Powiązany projekt oraz oficjalne repozytoria XXXOTS (Naroxx):**  
-> [![xxxOTS-Launcher-unofficial](https://img.shields.io/badge/barbeldsgn-xxxOTS--Launcher--unofficial-0284c7?style=flat-square&logo=github&logoColor=white)](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial)
+> **Oficjalne repozytoria projektu XXXOTS (Naroxx):**  
 > [![Oficjalne repo XXXOTS Long](https://img.shields.io/badge/Naroxx-XXXOTS%20Long-d97706?style=flat-square&logo=github&logoColor=white)](https://github.com/Naroxx/xxxots)
 > [![Oficjalne repo XXXOTS ULTRA](https://img.shields.io/badge/Naroxx-XXXOTS%20ULTRA-16a34a?style=flat-square&logo=github&logoColor=white)](https://github.com/Naroxx/xxxotsultra)
 
 ---
 
-## 🔄 Delta Updates & Auto-Sync Wiki
+<a id="co-dziala"></a>
+## ✨ Co już działa
 
-Pakiet zaprojektowano tak, aby klient pobierał **wyłącznie zmienione pliki** — bez ściągania całej paczki przy każdej drobnej aktualizacji danych z wiki.
-
-| Mechanizm | Jak działa |
-| :--- | :--- |
-| **Auto-Sync Wiki (co 30 min)** | GitHub Actions cyklicznie sprawdza `https://xxxots.pl/index.php/wiki`, pobiera aktualny `wiki-data.js` i dzieli go na lekkie moduły Lua w `barbel_mods/barbel_wiki/`. Brak zmian na wiki = brak pustego wydania. |
-| **Delta `mods-manifest.json` + SHA-256** | Każde wydanie generuje manifest z listą plików (`xxxotsrc.lua` oraz `barbel_mods/**`), ich rozmiarem i sumami **SHA-256**. **[xxxOTS-Launcher-unofficial](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial)** dociąga wyłącznie różnice (np. 1–2 zmienione pliki). |
-| **Separacja danych własnych** | Katalog `barbel_wiki/custom/` (m.in. baza składników imbuementów) oraz ręczne moduły (`barbel_wiki.lua`, `loader.lua`) są całkowicie chronione przed nadpisaniem przez automat wiki. |
+- **📚 Zawsze aktualna baza `BarbelWiki`** — wbudowane dane z wiki serwera (bossy, potwory, ekwipunek, zestawy BiS, Kuźnia, Bossiero, Hunting Taski, NPC, questy i komendy), które automatycznie aktualizują się wraz ze zmianami na serwerze. Wczytują się dopiero wtedy, gdy ich potrzebujesz, więc nie spowalniają startu gry.
+- **🧪 Baza składników do Imbuementów** — kompletna lista 72 *creature products* z podziałem na poziomy (`Basic`, `Intricate`, `Powerful`), gotowa pod przyszłe moduły i podpowiedzi w grze.
+- **⚡ Szybkie aktualizacje i bezpieczna instalacja** — przez **[xxxOTS-Launcher-unofficial](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial)** pakiet sam pobiera wyłącznie zmienione pliki i jest w pełni zgodny z uruchamianiem **z modami (LPM)** oraz jako **Czysty Klient (PPM)**.
 
 ---
 
-## ✨ Najważniejsze elementy (`v0.0.1`)
-
-### 📚 Biblioteka `BarbelWiki` (Lua)
-- **Lazy-loading + pamięć podręczna (`cache`)** — dane nie spowalniają startu gry; moduły i podgrupy wczytują się dopiero przy pierwszym użyciu.
-- **27 modułów + podgrupy tematyczne** — zindeksowane tabele dla bossów, potworów, przedmiotów, ekwipunku, poziomów broni, zestawów BiS, Kuźni, Bossiero, Hunting Tasków, NPC, questów i komend.
-- **Auto-Discovery nowych sekcji** — nowe kategorie dodane przez administrację na wiki są automatycznie przekształcane w moduły `auto-<nazwa>.lua` i udostępniane w API `BarbelWiki`.
-
-### 🧪 Stała baza `Astral Sources` (`custom/astral-sources-info.lua`)
-- Wbudowana lista **72 składników do imbuementów** (*creature products*) z podziałem na poziomy (`Basic`, `Intricate`, `Powerful`).
-- Szybkie wyszukiwanie po nazwie przez `BarbelWiki.getAstralSource("Orc Tooth")`, w pełni odporne na nadpisywanie przy synchronizacji wiki.
-
-### 🧩 Modularny punkt startowy
-- **`xxxotsrc.lua` → `barbel_mods/loader.lua`** — czysty loader dla OTClienta przygotowany pod kolejne moduły w `barbel_mods/`, w pełni zgodny z trybem **Normalny (LPM)** i **Czysty Klient (PPM)** w launcherze.
-
----
-
+<a id="roadmapa"></a>
 ## 🗺️ Roadmapa — Planowane funkcje
 
 > [!NOTE]
@@ -109,7 +91,6 @@ Pakiet zaprojektowano tak, aby klient pobierał **wyłącznie zmienione pliki** 
 - **Domyślne ustawienia analyzerów** — wyłączone wykresy i domyślnie włączony *Raw EXP* w oknach *Skills / Loot / XP Analyzer*.
 - **Naprawa zapamiętywania plecaków i Store Inboxa** — stabilne przywracanie otwartych kontenerów i zakładek po relogu.
 - **Poprawki wizualne i HUD** — naprawa przezroczystości (*transparencji*), blokada zasłaniania okienek przez czat, poprawki tooltipów (ujemne wartości, ukrywanie) oraz blokada wyskakujących tooltipów na ikonach statusu HUD przy paskach (np. *Haste*).
-- **Automatyczna wersja pakietu w grze** — dynamiczne wyświetlanie aktualnego numeru wersji nakładki zsynchronizowanego z wydaniami na GitHubie.
 
 ### 🤖 Ulepszenia wbudowanego `XXXBot`
 - **Targeting i wybór celu** — ulepszona obsługa run AoE, *Diamond Arrows* i progu HP dla Knighta, tryby zaznaczania (`LHP`, `HHP`, `Closest`), priorytet i podświetlanie **Fiendów**, listy potworów ignorowanych i priorytetowych, dodawanie potworów pomocniczych pod bossy (np. *Drume*) oraz rozdzielenie zakładki ataku na **Bossy** i **Potwory** (z opcją trybu połączonego).
@@ -120,12 +101,13 @@ Pakiet zaprojektowano tak, aby klient pobierał **wyłącznie zmienione pliki** 
 
 ---
 
+<a id="instalacja"></a>
 ## 📥 Instalacja i aktualizacje
 
-### 🚀 Zalecana — przez [xxxOTS-Launcher-unofficial](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial) *(Delta Updates)*
+### 🚀 Zalecana — przez [xxxOTS-Launcher-unofficial](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial)
 1. Pobierz i uruchom **[xxxOTS-Launcher-unofficial](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial)**.
 2. W zakładce **Ustawienia → Aktualizacje** upewnij się, że przełącznik **BarbelMods** jest włączony dla wybranego serwera.
-3. Launcher sam sprawdza `mods-manifest.json`, pobiera wyłącznie zmienione pliki do folderu `mods/` i chroni je przed nadpisaniem podczas aktualizacji bazowego klienta.
+3. Launcher sam pobiera aktualizacje modów i wiki do folderu `mods/` oraz chroni je podczas aktualizacji bazowego klienta gry.
 
 <details>
 <summary><strong>🛠️ Instalacja ręczna (bez launchera)</strong></summary>
@@ -134,16 +116,17 @@ Pakiet zaprojektowano tak, aby klient pobierał **wyłącznie zmienione pliki** 
 
 1. Pobierz pliki z najnowszego wydania (**[Releases](https://github.com/barbeldsgn/xxxOTS-Client-unofficial/releases/latest)**) lub sklonuj repozytorium.
 2. Skopiuj plik `xxxotsrc.lua` oraz cały katalog `barbel_mods/` bezpośrednio do folderu `mods/` w swoim kliencie OTClient.
-3. Uruchom klienta — `xxxotsrc.lua` automatycznie załaduje `barbel_mods/loader.lua` i `BarbelWiki`.
+3. Uruchom klienta — pakiet załaduje się automatycznie przy starcie gry.
 
 </details>
 
 ---
 
+<a id="dokumentacja"></a>
 ## 📚 Powiązane projekty i dokumentacja
 
 | Zasób | Opis |
 | :--- | :--- |
 | 📋 **[`CHANGELOG.md`](CHANGELOG.md)** | Pełna historia zmian (aktualna wersja: **`v0.0.1`**) |
-| 🚀 **[`xxxOTS-Launcher-unofficial`](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial)** | Nieoficjalny launcher (macOS & Windows) z obsługą aktualizacji delta |
+| 🚀 **[`xxxOTS-Launcher-unofficial`](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial)** | Nieoficjalny launcher (macOS & Windows) z automatycznymi aktualizacjami |
 | 📄 **[`LICENSE.md`](LICENSE.md)** | Warunki licencji projektu |
