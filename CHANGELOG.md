@@ -1,8 +1,14 @@
-# Changelog — `v0.0.1`
+# 📋 Changelog — xxxOTS-Client-unofficial
 
-**Pierwsze wydanie bazowe `xxxOTS-Client-unofficial`** (2026-12-23)
+<!-- WIKI_STATUS:START -->
+> 📚 **Ostatnia aktualizacja BarbelWiki:** `2026-12-23`
+<!-- WIKI_STATUS:END -->
 
 ---
+
+## `v0.0.1` [2026-12-23]
+
+**Pierwsze wydanie bazowe `xxxOTS-Client-unofficial`**
 
 ## ✨ Nowości
 
