@@ -45,10 +45,10 @@ jobs:
           else
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "should_release=false" >> "$GITHUB_OUTPUT"
-            echo "Brak zmian w wiki — koncze bez nowego Release."
+            echo "Brak zmian w wiki — kończę bez nowego Release."
           fi
 
-      - name: Create changelog, merge CHANGELOG.md, commit to main and tag Z+1
+      - name: Bump Z+1 from latest tag, update Wiki status & README, commit
         if: steps.diff.outputs.should_release == 'true'
         run: |
           set -euo pipefail
@@ -64,28 +64,19 @@ jobs:
             NEXT_TAG="v${MAJOR}.${MINOR}.$((10#${PATCH} + 1))"
           fi
 
-          if [[ -d "changelogs" ]]; then
-            CHANGELOG_FILE="changelogs/CHANGELOG-${NEXT_TAG}.md"
-          else
-            CHANGELOG_FILE="CHANGELOG-${NEXT_TAG}.md"
-          fi
-
           TODAY=$(date -u +%Y-%m-%d)
-          cat > "${CHANGELOG_FILE}" <<EOF
-          ## [${NEXT_TAG#v}] - ${TODAY}
+          cat > /tmp/wiki_release_notes.md <<EOF
+          ## ${NEXT_TAG} [${TODAY}]
 
-          - Zaktualizowano dane **BarbelWiki** do najnowszej wersji.
+          - Automatyczna synchronizacja danych **BarbelWiki** do najnowszej wersji.
           EOF
 
-          python3 .github/scripts/merge_changelog.py --out CHANGELOG.md
+          python3 .github/scripts/update_client_docs.py --tag "${NEXT_TAG}"
 
-          git add barbel_mods/barbel_wiki "${CHANGELOG_FILE}"
-          for f in CHANGELOG.md README.md; do
-            if [[ -f "$f" ]]; then
-              git add "$f"
-            fi
-          done
-          
+          git add barbel_mods/barbel_wiki
+          [[ -f "README.md" ]] && git add README.md
+          [[ -f "CHANGELOG.md" ]] && git add CHANGELOG.md
+
           if ! git diff --cached --quiet; then
             git commit -m "Auto-sync BarbelWiki (${NEXT_TAG})"
             git pull --rebase origin main
@@ -94,7 +85,6 @@ jobs:
 
           git tag "${NEXT_TAG}"
           echo "RELEASE_TAG=${NEXT_TAG}" >> "$GITHUB_ENV"
-          echo "CHANGELOG_FILE=${CHANGELOG_FILE}" >> "$GITHUB_ENV"
 
       - name: Build delta mods-manifest.json
         if: steps.diff.outputs.should_release == 'true'
@@ -114,6 +104,6 @@ jobs:
         with:
           tag_name: ${{ env.RELEASE_TAG }}
           name: "xxxOTS-Client-unofficial-${{ env.RELEASE_TAG }}"
-          body_path: ${{ env.CHANGELOG_FILE }}
+          body_path: /tmp/wiki_release_notes.md
           make_latest: true
           files: mods-manifest.json
