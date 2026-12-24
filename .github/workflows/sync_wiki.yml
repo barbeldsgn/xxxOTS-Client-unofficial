@@ -80,10 +80,12 @@ jobs:
           python3 .github/scripts/merge_changelog.py --out CHANGELOG.md
 
           git add barbel_mods/barbel_wiki "${CHANGELOG_FILE}"
-          if [[ -f "CHANGELOG.md" ]]; then
-            git add CHANGELOG.md
-          fi
-
+          for f in CHANGELOG.md README.md; do
+            if [[ -f "$f" ]]; then
+              git add "$f"
+            fi
+          done
+          
           if ! git diff --cached --quiet; then
             git commit -m "Auto-sync BarbelWiki (${NEXT_TAG})"
             git pull --rebase origin main
