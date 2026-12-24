@@ -25,6 +25,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v5
         with:
+          ref: main
           fetch-depth: 0
 
       - name: Sync wiki-data.js -> barbel_wiki
@@ -47,31 +48,51 @@ jobs:
             echo "Brak zmian w wiki — koncze bez nowego Release."
           fi
 
-      - name: Commit to main and bump Z+1 tag
+      - name: Create changelog, merge CHANGELOG.md, commit to main and tag Z+1
         if: steps.diff.outputs.should_release == 'true'
         run: |
           set -euo pipefail
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
 
-          LAST_TAG=$(git tag --list 'v*.*.*' --sort=-v:refname | head -n 1)
+          LAST_TAG=$(git tag --list 'v*.*.*' --sort=-v:refname | grep -E '^v[0-9]+\.[0-9]+\.[0-9]+$' | head -n 1 || true)
           if [[ -z "${LAST_TAG}" ]]; then
-            NEXT_TAG="v1.1.1"
+            NEXT_TAG="v0.0.1"
           else
             VER="${LAST_TAG#v}"
             IFS='.' read -r MAJOR MINOR PATCH <<< "${VER}"
-            NEXT_TAG="v${MAJOR}.${MINOR}.$((PATCH + 1))"
+            NEXT_TAG="v${MAJOR}.${MINOR}.$((10#${PATCH} + 1))"
           fi
 
-          if [[ "${{ steps.diff.outputs.changed }}" == "true" ]]; then
-            git add barbel_mods/barbel_wiki
+          if [[ -d "changelogs" ]]; then
+            CHANGELOG_FILE="changelogs/CHANGELOG-${NEXT_TAG}.md"
+          else
+            CHANGELOG_FILE="CHANGELOG-${NEXT_TAG}.md"
+          fi
+
+          TODAY=$(date -u +%Y-%m-%d)
+          cat > "${CHANGELOG_FILE}" <<EOF
+          ## [${NEXT_TAG#v}] - ${TODAY}
+
+          - Zaktualizowano dane **BarbelWiki** do najnowszej wersji.
+          EOF
+
+          python3 .github/scripts/merge_changelog.py --out CHANGELOG.md
+
+          git add barbel_mods/barbel_wiki "${CHANGELOG_FILE}"
+          if [[ -f "CHANGELOG.md" ]]; then
+            git add CHANGELOG.md
+          fi
+
+          if ! git diff --cached --quiet; then
             git commit -m "Auto-sync BarbelWiki (${NEXT_TAG})"
+            git pull --rebase origin main
             git push origin HEAD:main
           fi
 
           git tag "${NEXT_TAG}"
-          git push origin "${NEXT_TAG}"
           echo "RELEASE_TAG=${NEXT_TAG}" >> "$GITHUB_ENV"
+          echo "CHANGELOG_FILE=${CHANGELOG_FILE}" >> "$GITHUB_ENV"
 
       - name: Build delta mods-manifest.json
         if: steps.diff.outputs.should_release == 'true'
@@ -81,12 +102,16 @@ jobs:
             --tag "${{ env.RELEASE_TAG }}" \
             --out mods-manifest.json
 
+      - name: Push release tag
+        if: steps.diff.outputs.should_release == 'true'
+        run: git push origin "${{ env.RELEASE_TAG }}"
+
       - name: Publish GitHub Release
         if: steps.diff.outputs.should_release == 'true'
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ env.RELEASE_TAG }}
           name: "xxxOTS-Client-unofficial-${{ env.RELEASE_TAG }}"
-          body: "Automatyczna aktualizacja danych BarbelWiki."
+          body_path: ${{ env.CHANGELOG_FILE }}
           make_latest: true
           files: mods-manifest.json
