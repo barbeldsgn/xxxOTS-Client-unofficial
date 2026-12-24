@@ -8,22 +8,6 @@ on:
       - 'changelogs/*.md'
       - 'changelog-v*.md'
       - 'CHANGELOG-v*.md'
-  workflow_dispatch:
-    inputs:
-      bump:
-        description: 'Ktora cyfre podbic? (patch = Z+1, minor = Y+1, major = X+1)'
-        required: true
-        type: choice
-        default: minor
-        options:
-          - patch
-          - minor
-          - major
-      notes:
-        description: 'Opis zmian do Release (opcjonalnie)'
-        required: false
-        type: string
-        default: 'Aktualizacja modulow xxxOTS-Client-unofficial.'
 
 permissions:
   contents: write
@@ -41,14 +25,11 @@ jobs:
         with:
           fetch-depth: 0
 
-      - name: Resolve version from changelog or manual bump
+      - name: Resolve and validate version from changelog
         id: ver
         env:
-          EVENT_NAME: ${{ github.event_name }}
           BEFORE_SHA: ${{ github.event.before || '' }}
           HEAD_SHA: ${{ github.sha }}
-          BUMP_TYPE: ${{ github.event.inputs.bump || 'minor' }}
-          NOTES_INPUT: ${{ github.event.inputs.notes || '' }}
         run: |
           python3 - <<'PY'
           import os, re, subprocess
@@ -65,70 +46,87 @@ jobs:
               with open(os.environ["GITHUB_ENV"], "a", encoding="utf-8") as f:
                   f.write(f"{k}={v}\n")
 
+          def write_summary(md: str):
+              summary_file = os.environ.get("GITHUB_STEP_SUMMARY")
+              if summary_file:
+                  with open(summary_file, "a", encoding="utf-8") as f:
+                      f.write(md.rstrip() + "\n\n")
+
+          def skip_release(level: str, title: str, detail: str):
+              print(f"::{level} title={title}::{detail}")
+              write_summary(f"### ⏭️ {title}\n\n{detail}")
+              write_out("should_release", "false")
+              raise SystemExit(0)
+
           def parse_ver_from_name(filename: str):
               m = re.match(r'^changelog-v(\d+)\.(\d+)\.(\d+)\.md$', filename, re.IGNORECASE)
               return tuple(map(int, m.groups())) if m else None
 
-          event = os.environ["EVENT_NAME"]
-          notes_path = Path("/tmp/release_notes.md")
+          before = os.environ.get("BEFORE_SHA", "")
+          head = os.environ["HEAD_SHA"]
 
-          if event == "push":
-              before = os.environ.get("BEFORE_SHA", "")
-              head = os.environ["HEAD_SHA"]
-              if before and set(before) != {"0"}:
+          changed = []
+          if before and set(before) != {"0"}:
+              try:
                   changed = sh("git", "diff", "--name-only", "--diff-filter=AM", before, head).splitlines()
-              else:
-                  changed = sh("git", "diff-tree", "--no-commit-id", "--name-only", "-r", "--diff-filter=AM", head).splitlines()
+              except subprocess.CalledProcessError:
+                  changed = []
+          if not changed:
+              changed = sh("git", "diff-tree", "--no-commit-id", "--name-only", "-r", "--diff-filter=AM", head).splitlines()
 
-              candidates = []
-              for rel in changed:
-                  p = Path(rel)
-                  if p.parent.as_posix() not in (".", "changelogs"):
-                      continue
-                  ver = parse_ver_from_name(p.name)
-                  if ver and p.is_file():
-                      candidates.append((ver, p))
+          candidates = []
+          for rel in changed:
+              p = Path(rel)
+              if p.parent.as_posix() not in (".", "changelogs"):
+                  continue
+              ver = parse_ver_from_name(p.name)
+              if ver and p.is_file():
+                  candidates.append((ver, p))
 
-              if not candidates:
-                  print("Brak nowego pliku changelog-vX.Y.Z.md — pomijam Release.")
-                  write_out("should_release", "false")
-                  raise SystemExit(0)
+          if not candidates:
+              skip_release(
+                  "notice",
+                  "Pominięto Release — brak pliku CHANGELOG-vX.Y.Z.md",
+                  "W tym pushu nie wykryto nowego ani zmodyfikowanego pliku w formacie `CHANGELOG-vX.Y.Z.md` (w katalogu głównym lub `changelogs/`)."
+              )
 
-              candidates.sort(key=lambda x: x[0])
-              (maj, min_, pat), ch_file = candidates[-1]
-              tag = f"v{maj}.{min_}.{pat}"
+          candidates.sort(key=lambda x: x[0])
+          candidate_ver, ch_file = candidates[-1]
+          maj, min_, pat = candidate_ver
+          tag = f"v{maj}.{min_}.{pat}"
 
-              if sh("git", "tag", "-l", tag):
-                  print(f"Tag {tag} juz istnieje (edycja {ch_file}) — pomijam Release.")
-                  write_out("should_release", "false")
-                  raise SystemExit(0)
+          existing_tags = sh("git", "tag", "--list", "v*.*.*").splitlines()
+          existing_versions = {}
+          for t in existing_tags:
+              t = t.strip()
+              m = re.match(r'^v(\d+)\.(\d+)\.(\d+)$', t)
+              if m:
+                  existing_versions[tuple(map(int, m.groups()))] = t
 
-              notes_path.write_text(ch_file.read_text(encoding="utf-8"), encoding="utf-8")
-              print(f"Wykryto nowy changelog {ch_file} -> wypuszczam {tag}")
-          else:
-              tags = sh("git", "tag", "--list", "v*.*.*", "--sort=-v:refname").splitlines()
-              if not tags:
-                  maj, min_, pat = 1, 1, 0
-              else:
-                  m = re.match(r'^v(\d+)\.(\d+)\.(\d+)$', tags[0])
-                  maj, min_, pat = map(int, m.groups()) if m else (1, 1, 0)
+          if candidate_ver in existing_versions or sh("git", "tag", "-l", tag):
+              skip_release(
+                  "warning",
+                  f"Pominięto Release — tag {tag} już istnieje",
+                  f"Plik `{ch_file}` ma wersję `{tag}`, która została już wcześniej wydana. Jeśli poprawiasz opis starej wersji, to jest OK; dla nowego wydania utwórz plik z wyższym numerem."
+              )
 
-              bump = os.environ["BUMP_TYPE"]
-              if bump == "major":
-                  tag = f"v{maj + 1}.0.0"
-              elif bump == "minor":
-                  tag = f"v{maj}.{min_ + 1}.0"
-              else:
-                  tag = f"v{maj}.{min_}.{pat + 1}"
+          latest_ver = max(existing_versions) if existing_versions else None
+          if latest_ver is not None and candidate_ver < latest_ver:
+              latest_tag = existing_versions[latest_ver]
+              skip_release(
+                  "warning",
+                  f"Pominięto Release — wersja {tag} jest starsza niż {latest_tag}",
+                  f"Plik `{ch_file}` ma wersję `{tag}`, ale najnowszy istniejący tag w repozytorium to `{latest_tag}`. Aby wypuścić nowe wydanie, użyj numeru wyższego niż `{latest_tag}`."
+              )
 
-              notes = os.environ.get("NOTES_INPUT") or f"Aktualizacja modulow ({tag})."
-              notes_path.write_text(notes + "\n", encoding="utf-8")
-              print(f"Reczne podbicie ({bump}) -> {tag}")
+          notes_path = Path("/tmp/release_notes.md")
+          notes_path.write_text(ch_file.read_text(encoding="utf-8"), encoding="utf-8")
 
           subprocess.check_call(["git", "tag", tag])
-          subprocess.check_call(["git", "push", "origin", tag])
           write_out("should_release", "true")
           write_env("RELEASE_TAG", tag)
+          write_summary(f"### 🚀 Przygotowano Release `{tag}`\n\nŹródło: `{ch_file}`")
+          print(f"Wykryto nowy changelog {ch_file} -> wypuszczam xxxOTS-Client-unofficial-{tag}")
           PY
 
       - name: Build delta mods-manifest.json
@@ -138,6 +136,10 @@ jobs:
             --repo "${{ github.repository }}" \
             --tag "${{ env.RELEASE_TAG }}" \
             --out mods-manifest.json
+
+      - name: Push release tag
+        if: steps.ver.outputs.should_release == 'true'
+        run: git push origin "${{ env.RELEASE_TAG }}"
 
       - name: Publish GitHub Release
         if: steps.ver.outputs.should_release == 'true'
@@ -149,7 +151,7 @@ jobs:
           make_latest: true
           files: mods-manifest.json
 
-- name: Merge all changelogs into CHANGELOG.md
+      - name: Merge all changelogs into CHANGELOG.md
         if: steps.ver.outputs.should_release == 'true'
         run: |
           python3 .github/scripts/merge_changelog.py --out CHANGELOG.md
@@ -158,5 +160,6 @@ jobs:
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add CHANGELOG.md
             git commit -m "Auto-update CHANGELOG.md (${{ env.RELEASE_TAG }})"
-            git push origin HEAD:main
+            git pull --rebase origin main
+            git push origin HEAD:refs/heads/main
           fi
