@@ -1,0 +1,11 @@
+Module
+  name: barbel_bosstiary
+  description: Ulepszenia Bosstiary Tracker, Boss Cooldowns oraz ukrywania bossow w Bosstiary
+  author: Barbel
+  sandboxed: true
+  autoload: false
+  reloadable: true
+  dependencies: [ game_interface, game_cyclopedia, game_analyser, barbel_lib ]
+  scripts: [ barbel_bosstiary ]
+  @onLoad: init()
+  @onUnload: terminate()

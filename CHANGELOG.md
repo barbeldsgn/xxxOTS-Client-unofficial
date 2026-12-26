@@ -6,6 +6,38 @@
 
 ---
 
+## `v0.1.0` [2026-12-27]
+
+**Pierwszy pełny pakiet modułów gracza: rozsuwana minimapa ze znacznikami, ulepszone Bestiary/Bosstiary oraz poprawki QoL**
+
+### ✨ Nowości
+
+* **🗺️ `barbel_minimap` (rozsuwana minimapa i system znaczników):**
+  * Rozsuwana i dokowana minimapa (1–3 kolumny, zmiana wysokości w pionie) z przełącznikiem trybu terenu (dzień/noc), kompasem, piętrami, zoomem oraz otwieraniem pełnej mapy / Cyclopedii.
+  * Automatyczne rozpoznawanie i wyświetlanie nazw stref z bazy `barbel_wiki/custom/minimap-areas-info.lua`.
+  * Wizualizacja ścieżki auto-walka po kliknięciu na minimapę (powyżej 10 kratek) wraz z pinezką celu.
+  * Rozbudowany system **35 ikon znaczników** z personalizacją koloru, ramki i animacji (podgląd na żywo w oknie *Mark Settings*), edytor znaczników (*Create/Edit Mark*), szybkie menu pod PPM (*Quick Menu* z przeciąganiem), stawianie znacznika na konkretnym polu oraz skrót klawiszowy (*hotkey*).
+  * Natychmiastowy zapis globalnych ustawień i znaczników w `/barbel_settings/barbel_minimap/` z kopią zapasową `.bak`.
+* **📖 `barbel_bestiary` (ulepszony Bestiary Tracker):**
+  * Wbudowana wyszukiwarka potworów bezpośrednio w oknie *Bestiary Tracker*, licznik na pasku, klikalne wpisy oraz automatyczne sortowanie.
+* **👑 `barbel_bosstiary` (Bosstiary Tracker i Boss Cooldowns):**
+  * Wyszukiwarka, licznik na pasku, klikalność i sortowanie w *Bosstiary Tracker*.
+  * Ulepszone okno *Boss Cooldowns* z opcją **Show no CD on top**, ukrywaniem wybranych bossów pod PPM oraz przywracaniem wszystkich ukrytych.
+  * Klikalna ikona zegara na kartach bossów w oknie Bosstiary do szybkiego zarządzania widocznością.
+* **⚙️ `barbel_qol` (poprawki komfortu gry):**
+  * Poprawione pozycjonowanie tooltipów wewnątrz okna gry (przerzut i blokada wychodzenia poza krawędź ekranu).
+  * Niezawodny *Look / Inspect* pod kombinacją `LPM + PPM` z zatrzaskiem.
+  * Automatyczne ukrywanie nieużywanych ikon PvP w panelu ekwipunku na serwerze **XXXOTS Long**.
+  * Opcjonalny dynamiczny tytuł okna klienta na Windows.
+* **🧩 `barbel_lib` i nowy `loader.lua`:**
+  * Wspólna biblioteka pomocnicza (`settings_store` z bezpiecznym zapisem `.bak` do `/barbel_settings/` oraz `tracker_helper` współdzielony między Bestiary i Bosstiary).
+  * Bezpieczny loader automatycznie odkrywający moduły `.otmod` z mechanizmem rollbacku (w razie błędu przywraca oryginalny moduł admina).
+
+### 🤖 Automatyzacja i dokumentacja
+* Uproszczono system changelogów do pojedynczego pliku `CHANGELOG.md` w katalogu głównym.
+* Dodano automatyczną synchronizację badge'y i wersji w `README.md` oraz daty `BarbelWiki` w `CHANGELOG.md` (`.github/scripts/update_client_docs.py`).
+
+---
 ## `v0.0.1` [2026-12-23]
 
 **Pierwsze wydanie bazowe `xxxOTS-Client-unofficial`**

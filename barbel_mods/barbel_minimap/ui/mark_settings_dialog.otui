@@ -1,0 +1,201 @@
+BarbelSettingsSectionBox < UIWidget
+  image-source: /images/ui/window_new
+  image-border: 4
+  image-border-top: 18
+  padding-top: 22
+  padding-left: 6
+  padding-right: 6
+  padding-bottom: 6
+  focusable: false
+
+BarbelSettingsSectionTitle < Label
+  anchors.top: parent.top
+  anchors.horizontalCenter: parent.horizontalCenter
+  margin-top: -19
+  font: Verdana Bold-11px
+  color: #dfdfdf
+  text-auto-resize: true
+  phantom: true
+
+BarbelSettingTile < UIWidget
+  size: 30 28
+  background-color: #1a1a1a
+  border-width: 1
+  border-color: #3c3c3c
+  focusable: false
+  change-cursor-image: true
+  cursor: pointer
+
+  $hover !on:
+    background-color: #262626
+    border-color: #707070
+
+  $on:
+    background-color: #2e2e2e
+    border-width: 2
+    border-color: #f4f4f4
+
+  BarbelMapMark
+    id: markPreview
+    anchors.centerIn: parent
+    phantom: true
+
+MainWindow
+  id: barbelMarkSettingsDialog
+  !text: tr('Mark Settings')
+  size: 378 360
+  padding-top: 24
+  padding-left: 10
+  padding-right: 10
+  padding-bottom: 10
+
+  // Gorny panel: Preview (okienko w okienku)
+  BarbelSettingsSectionBox
+    id: previewBox
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 128
+
+    BarbelSettingsSectionTitle
+      id: previewHeader
+      !text: tr('Preview')
+
+    UIWidget
+      id: previewMapFrame
+      anchors.fill: parent
+      image-source: /images/ui/1pixel_down_frame
+      image-border: 1
+      padding: 1
+      clipping: true
+
+      Minimap
+        id: previewMinimap
+        anchors.fill: parent
+        draggable: false
+
+      BarbelMapMark
+        id: sampleMark1
+        anchors.left: parent.left
+        anchors.top: parent.top
+        margin-left: 30
+        margin-top: 20
+        phantom: true
+
+      BarbelMapMark
+        id: sampleMark2
+        anchors.left: parent.left
+        anchors.bottom: parent.bottom
+        margin-left: 95
+        margin-bottom: 16
+        phantom: true
+
+      BarbelMapMark
+        id: sampleMark3
+        anchors.horizontalCenter: parent.horizontalCenter
+        anchors.top: parent.top
+        margin-top: 26
+        phantom: true
+
+      BarbelMapMark
+        id: sampleMark4
+        anchors.right: parent.right
+        anchors.bottom: parent.bottom
+        margin-right: 95
+        margin-bottom: 18
+        phantom: true
+
+      BarbelMapMark
+        id: sampleMark5
+        anchors.right: parent.right
+        anchors.top: parent.top
+        margin-right: 30
+        margin-top: 16
+        phantom: true
+
+  // Srodkowy rzad: Color (4) + Border (5) jako osobne okienka
+  BarbelSettingsSectionBox
+    id: colorBox
+    anchors.top: previewBox.bottom
+    anchors.left: parent.left
+    margin-top: 8
+    size: 158 70
+
+    BarbelSettingsSectionTitle
+      id: colorHeader
+      !text: tr('Color')
+
+    Panel
+      id: colorRow
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.horizontalCenter: parent.horizontalCenter
+      size: 138 28
+      layout:
+        type: horizontalBox
+        spacing: 6
+
+  BarbelSettingsSectionBox
+    id: borderBox
+    anchors.top: previewBox.bottom
+    anchors.left: colorBox.right
+    anchors.right: parent.right
+    margin-top: 8
+    margin-left: 8
+    height: 70
+
+    BarbelSettingsSectionTitle
+      id: borderHeader
+      !text: tr('Border')
+
+    Panel
+      id: borderRow
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.horizontalCenter: parent.horizontalCenter
+      size: 170 28
+      layout:
+        type: horizontalBox
+        spacing: 5
+
+  // Dolny panel: Animation (7) jako osobne okienko
+  BarbelSettingsSectionBox
+    id: animationBox
+    anchors.top: colorBox.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+    height: 70
+
+    BarbelSettingsSectionTitle
+      id: animationHeader
+      !text: tr('Animation')
+
+    Panel
+      id: animationRow
+      anchors.verticalCenter: parent.verticalCenter
+      anchors.horizontalCenter: parent.horizontalCenter
+      size: 246 28
+      layout:
+        type: horizontalBox
+        spacing: 6
+
+  HorizontalSeparator
+    id: footerSep
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: okButton.top
+    margin-bottom: 8
+
+  QtButton
+    id: cancelButton
+    !text: tr('Cancel')
+    size: 68 22
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+
+  QtButton
+    id: okButton
+    !text: tr('Ok')
+    size: 68 22
+    anchors.right: cancelButton.left
+    anchors.bottom: parent.bottom
+    margin-right: 8

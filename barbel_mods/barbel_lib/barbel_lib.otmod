@@ -1,0 +1,10 @@
+Module
+  name: barbel_lib
+  description: Wspolna biblioteka pomocnicza dla modulow barbel_mods
+  author: Barbel
+  sandboxed: false
+  autoload: false
+  reloadable: true
+  scripts: [ barbel_lib ]
+  @onLoad: init()
+  @onUnload: terminate()

@@ -43,8 +43,11 @@ OTClient &nbsp;·&nbsp; Automatyczne aktualizacje przez Launcher
 <a id="co-dziala"></a>
 ## ✨ Co już działa
 
-- **📚 Zawsze aktualna baza `BarbelWiki`** — wbudowane dane z wiki serwera (bossy, potwory, ekwipunek, zestawy BiS, Kuźnia, Bossiero, Hunting Taski, NPC, questy i komendy), które automatycznie aktualizują się wraz ze zmianami na serwerze. Wczytują się dopiero wtedy, gdy ich potrzebujesz, więc nie spowalniają startu gry.
-- **🧪 Baza składników do Imbuementów** — kompletna lista 72 *creature products* z podziałem na poziomy (`Basic`, `Intricate`, `Powerful`), gotowa pod przyszłe moduły i podpowiedzi w grze.
+- **🗺️ Rozsuwana minimapa i system 35 znaczników (`barbel_minimap`)** — powiększana, dokowana minimapa z nazwami stref, ścieżką auto-walka i pinezką celu, 35 ikonami znaczników (kolory, ramki, animacje, podgląd na żywo), szybkim menu PPM, stawianiem znacznika na polu oraz globalnym zapisem.
+- **📖 Ulepszony Bestiary Tracker (`barbel_bestiary`)** — wbudowana wyszukiwarka, licznik na pasku, klikalne wpisy oraz automatyczne sortowanie.
+- **👑 Bosstiary Tracker i Boss Cooldowns (`barbel_bosstiary`)** — wyszukiwarka i sortowanie w trackerze, opcja **Show no CD on top**, ukrywanie bossów pod PPM, przywracanie ukrytych oraz klikalna ikona zegara na kartach w oknie Bosstiary.
+- **⚙️ Poprawki QoL (`barbel_qol`)** — niezawodny *Look / Inspect* pod `LPM + PPM`, poprawione pozycjonowanie tooltipów (nie wychodzą poza ekran), automatyczne ukrywanie nieużywanych ikon PvP na **XXXOTS Long** oraz opcjonalny tytuł okna na Windows.
+- **📚 Zawsze aktualna baza `BarbelWiki`** — wbudowane dane z wiki serwera (bossy, potwory, ekwipunek, zestawy BiS, Kuźnia, Bossiero, Hunting Taski, NPC, questy, komendy oraz 72 składniki do Imbuementów), które automatycznie aktualizują się wraz ze zmianami na serwerze i wczytują się na żądanie (*lazy-loading*).
 - **⚡ Szybkie aktualizacje i bezpieczna instalacja** — przez **[xxxOTS-Launcher-unofficial](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial)** pakiet sam pobiera wyłącznie zmienione pliki i jest w pełni zgodny z uruchamianiem **z modami (LPM)** oraz jako **Czysty Klient (PPM)**.
 
 ---
@@ -56,13 +59,9 @@ OTClient &nbsp;·&nbsp; Automatyczne aktualizacje przez Launcher
 > Poniższa lista przedstawia planowany kierunek rozwoju pakietu **BarbelMods**. Ma ona charakter orientacyjny — funkcje są wdrażane etapami bez sztywnych terminów, a ich kolejność i zakres mogą ulegać zmianom w trakcie prac.
 
 ### 🗺️ Mapa, nawigacja i markery
-- **Duża minimapa** — powiększony, czytelniejszy widok mapy podczas eksploracji i polowań.
-- **Zestaw markerów Real Tibia + Custom** — przeniesienie gotowych markerów z Real Tibii, oczyszczenie nieaktualnych wpisów pod mapę XXXOTS oraz obsługa własnych markerów zapisywanych globalnie.
-- **Odświeżony Marker Editor & *Marker on Tile*** — nowoczesny wygląd edytora, szybkie stawianie markera na konkretnym polu przez **PPM na podłogę** oraz dodawanie markerów ze skrótu klawiszowego (*hotkey*).
-- **Pathfinding na minimapie** — wyznaczanie i wizualne zaznaczanie trasy przejścia bezpośrednio na minimapie.
+- **Zestaw markerów Real Tibia + Custom** — przeniesienie i dopracowanie gotowych markerów z Real Tibii pod mapę XXXOTS.
 
 ### 📖 Bestiary, Bosstiary i Cyclopedia
-- **Nowy tracker Bestiary i Bosstiary** — przebudowany licznik z wyszukiwarką, automatycznym sortowaniem od najwyższego procentu ukończenia oraz ulepszonym widokiem dla bossów.
 - **Opcjonalny Auto-Tracker Bestiary** — automatyczne śledzenie bitych potworów z możliwością włączenia/wyłączenia w opcjach.
 - **Poprawki Cyclopedii i charmów** — naprawa błędów Cyclopedii z Bestiary, poprawione popupy z cenami charmów, wyświetlanie *Charm Points* w pozostałych zakładkach oraz uproszczone, szybsze podpinanie charmów dopasowane do ich globalnego działania na serwerze.
 - **Auto-żywioł na bossy** — automatyczne podpowiadanie najlepszego żywiołu dla danego bossa.
@@ -81,16 +80,14 @@ OTClient &nbsp;·&nbsp; Automatyczne aktualizacje przez Launcher
 - **Tryb *Don't stretch window*** — zapisywanie aktualnej pozycji okna i blokada przypadkowego rozsuwania czatu.
 - **Ulepszony czat i Server Log** — konfiguracja *Server Loga*, wydzielenie osobnych zakładek **Loot** i **Server Info** oraz automatyczne otwieranie nowych wiadomości prywatnych w osobnej karcie.
 - **Lepsze zarządzanie grupami VIP** — możliwość zmiany nazwy (*rename*) i usuwania grup VIP.
-- **Dynamiczny tytuł okna i czystość pod Long** — tytuł okna klienta z profesją i poziomem postaci (widoczny również w `Ctrl+Tab`) oraz automatyczne ukrywanie nieużywanych ikon PvP na serwerze **XXXOTS Long**.
 
 ### ⚙️ QoL i poprawki
 - **Globalna lootlista** — współdzielenie jednej listy filtrów lootu między wszystkimi kontami i postaciami.
 - **Zbieraczka (*Auto-Pickup* z ziemi)** — automatyczne zbieranie przedmiotów z lootlisty leżących na ziemi w zasięgu wzroku (z wykorzystaniem *Browse Field*).
-- **Szybki *Inspect* (`LPM + PPM`)** — błyskawiczny podgląd przedmiotów i obiektów kombinacją obu przycisków myszy.
 - **Daily Reward Auto-Close** — automatyczne zamykanie okna nagrody dziennej (wyłącznie dla *Reward Shrine*).
 - **Domyślne ustawienia analyzerów** — wyłączone wykresy i domyślnie włączony *Raw EXP* w oknach *Skills / Loot / XP Analyzer*.
 - **Naprawa zapamiętywania plecaków i Store Inboxa** — stabilne przywracanie otwartych kontenerów i zakładek po relogu.
-- **Poprawki wizualne i HUD** — naprawa przezroczystości (*transparencji*), blokada zasłaniania okienek przez czat, poprawki tooltipów (ujemne wartości, ukrywanie) oraz blokada wyskakujących tooltipów na ikonach statusu HUD przy paskach (np. *Haste*).
+- **Poprawki wizualne i HUD** — naprawa przezroczystości (*transparencji*), blokada zasłaniania okienek przez czat oraz blokada wyskakujących tooltipów na ikonach statusu HUD przy paskach (np. *Haste*).
 
 ### 🤖 Ulepszenia wbudowanego `XXXBot`
 - **Targeting i wybór celu** — ulepszona obsługa run AoE, *Diamond Arrows* i progu HP dla Knighta, tryby zaznaczania (`LHP`, `HHP`, `Closest`), priorytet i podświetlanie **Fiendów**, listy potworów ignorowanych i priorytetowych, dodawanie potworów pomocniczych pod bossy (np. *Drume*) oraz rozdzielenie zakładki ataku na **Bossy** i **Potwory** (z opcją trybu połączonego).

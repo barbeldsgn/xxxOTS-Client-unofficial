@@ -1,0 +1,11 @@
+Module
+  name: barbel_qol
+  description: Drobne poprawki QoL (tooltipy, LPM+PPM Look, ukrycie ikon PvP na Long)
+  author: Barbel
+  sandboxed: true
+  autoload: false
+  reloadable: true
+  dependencies: [ game_interface, game_inventory ]
+  scripts: [ barbel_qol ]
+  @onLoad: init()
+  @onUnload: terminate()

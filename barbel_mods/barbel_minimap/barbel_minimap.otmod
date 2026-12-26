@@ -1,0 +1,11 @@
+Module
+  name: barbel_minimap
+  description: Rozsuwana minimapa z nazwami stref, sciezka auto-walka i trybem terenu
+  author: Barbel
+  sandboxed: true
+  autoload: false
+  reloadable: true
+  dependencies: [ game_interface, game_cyclopedia, barbel_wiki ]
+  scripts: [ barbel_minimap ]
+  @onLoad: init()
+  @onUnload: terminate()
