@@ -2,21 +2,25 @@
 
 # xxxOTS-Client-unofficial — `v0.0.1`
 
-**Nieoficjalny pakiet modów oraz automatycznie synchronizowana biblioteka danych `BarbelWiki` dla klienta XXXOTS**  
-OTClient (Lua) &nbsp;·&nbsp; Auto-Sync Wiki &nbsp;·&nbsp; Delta Updates (`SHA-256`)
+**Nieoficjalny pakiet modów dla klienta XXXOTS**  
+OTClient &nbsp;·&nbsp; Automatyczne aktualizacje przez Launcher
 
+<br>
 
----
-[![Wersja](https://img.shields.io/badge/Wersja-v0.0.1-334155?style=for-the-badge&labelColor=0f172a)](https://github.com/barbeldsgn/xxxOTS-Client-unofficial/releases/latest) [![Changelog](https://img.shields.io/badge/Changelog-v0.0.1-10b981?style=for-the-badge&labelColor=1f2937)](CHANGELOG-v0.0.1.md)
-
+[![Wersja](https://img.shields.io/badge/Wersja-v0.0.1-334155?style=for-the-badge&labelColor=0f172a)](https://github.com/barbeldsgn/xxxOTS-Client-unofficial/releases/latest)
+[![Changelog](https://img.shields.io/badge/Changelog-v0.0.1-10b981?style=for-the-badge&labelColor=1f2937)](CHANGELOG.md)
 
 [![Launcher](https://img.shields.io/badge/Launcher-xxxOTS--Launcher--unofficial-0284c7?style=for-the-badge&labelColor=0f172a&logo=github&logoColor=white)](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial)
 
 <br>
 
-[📥 Najnowszy Release](https://github.com/barbeldsgn/xxxOTS-Client-unofficial/releases/latest) &nbsp;·&nbsp; [📋 Pełny Changelog](CHANGELOG-v0.0.1.md) &nbsp;·&nbsp; [🚀 Pobierz Launcher](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial) &nbsp;·&nbsp; [📄 Licencja](LICENSE.md)
+[✨ Co już działa](#co-dziala) &nbsp;·&nbsp; [🗺️ Roadmapa](#roadmapa) &nbsp;·&nbsp; [📥 Instalacja](#instalacja) &nbsp;·&nbsp; [📚 Dokumentacja](#dokumentacja)
 
 </div>
+
+<!-- WIKI_STATUS:START -->
+<p align="center">📚 <strong>Ostatnia aktualizacja BarbelWiki:</strong> <code>2026-12-23</code> &nbsp;·&nbsp; <strong>Wersja:</strong> <code>v0.0.1</code></p>
+<!-- WIKI_STATUS:END -->
 
 ---
 
@@ -26,60 +30,101 @@ OTClient (Lua) &nbsp;·&nbsp; Auto-Sync Wiki &nbsp;·&nbsp; Delta Updates (`SHA-
 > To jest **nieoficjalny pakiet modów i danych klienta** dla serwera **XXXOTS**.
 > - **Nie jestem twórcą ani członkiem administracji serwera XXXOTS.**
 > - **Nie mam żadnego dostępu do plików serwerowych**, silnika serwera, bazy danych ani zaplecza administracyjnego.
+> - **Zgodność z serwerem (Long vs ULTRA):** pakiet jest tworzony i testowany pod wersję **XXXOTS Long** — może nie być zgodny z serwerem **XXXOTS ULTRA** (część funkcji może nie działać poprawnie, a niektóre elementy mogą być ukryte).
 > - Cały projekt działa wyłącznie **po stronie klienta** (folder `mods/`) i został **zvibecodowany** na podstawie publicznie dostępnych danych z wiki serwera oraz struktury OTClienta.
 > - Używasz go na własną odpowiedzialność.
 >
-> **Powiązany projekt oraz oficjalne repozytoria XXXOTS (Naroxx):**  
-> [![xxxOTS-Launcher-unofficial](https://img.shields.io/badge/barbeldsgn-xxxOTS--Launcher--unofficial-0284c7?style=flat-square&logo=github&logoColor=white)](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial)
+> **Oficjalne repozytoria projektu XXXOTS (Naroxx):**  
 > [![Oficjalne repo XXXOTS Long](https://img.shields.io/badge/Naroxx-XXXOTS%20Long-d97706?style=flat-square&logo=github&logoColor=white)](https://github.com/Naroxx/xxxots)
 > [![Oficjalne repo XXXOTS ULTRA](https://img.shields.io/badge/Naroxx-XXXOTS%20ULTRA-16a34a?style=flat-square&logo=github&logoColor=white)](https://github.com/Naroxx/xxxotsultra)
 
 ---
 
-## 🔄 Delta Updates & Auto-Sync Wiki
+<a id="co-dziala"></a>
+## ✨ Co już działa
 
-System został zaprojektowany tak, aby gracz pobierał **wyłącznie zmienione pliki**, bez ściągania całej paczki przy każdej drobnej aktualizacji:
-
-- **Automatyczna synchronizacja z Wiki (co 30 min)** — GitHub Actions cyklicznie sprawdza `https://xxxots.pl/index.php/wiki`, pobiera aktualny `wiki-data.js` i dzieli go na lekkie moduły Lua w `barbel_mods/barbel_wiki/`. Jeśli na stronie nic się nie zmieniło, nie powstaje żadne puste wydanie.
-- **Delta `mods-manifest.json` + SHA-256** — każde wydanie generuje lekki manifest z listą plików (`xxxotsrc.lua` oraz `barbel_mods/**`), ich rozmiarem, sumą kontrolną **SHA-256** oraz bezpośrednim linkiem `raw`. Launcher **[xxxOTS-Launcher-unofficial](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial)** porównuje sumy lokalne i dociąga wyłącznie różnice (np. 1–2 zmienione pliki wiki zamiast całego folderu).
-- **Pełna separacja danych własnych** — folder `barbel_wiki/custom/` (np. baza składników do imbuementów) oraz ręczne pliki (`barbel_wiki.lua`, `loader.lua`, przyszłe moduły) nigdy nie są nadpisywane przez automat wiki.
-
----
-
-## ✨ Najważniejsze elementy (`v0.0.1`)
-
-### 📚 Biblioteka `BarbelWiki` (Lua)
-- **Lazy-loading + pamięć podręczna (`cache`)** — dane nie obciążają startu klienta; każdy moduł lub podgrupa wczytuje się dopiero w momencie pierwszego użycia.
-- **27 modułów + podgrupy tematyczne** — gotowe, zindeksowane tabele m.in. dla bossów, potworów, przedmiotów, ekwipunku, poziomów broni, zestawów BiS, Kuźni, Bossiero, Hunting Tasków, NPC, questów i komend.
-- **Auto-Discovery nowych sekcji** — gdy administracja doda na wiki zupełnie nową kategorię, skrypt automatycznie wygeneruje dla niej moduł `auto-<nazwa>.lua` i udostępni go w `BarbelWiki` bez ręcznej edycji kodu.
-
-### 🧪 Stała baza `Astral Sources` (`custom/astral-sources-info.lua`)
-- Wbudowana lista **72 składników do imbuementów** (*creature products*) z przypisanymi poziomami (`Basic`, `Intricate`, `Powerful`).
-- Podpięta bezpośrednio w `barbel_wiki.lua` pod szybki indeks po nazwie (`BarbelWiki.getAstralSource("Orc Tooth")`), w pełni odporna na czyszczenie podczas synchronizacji wiki.
-
-### 🧩 Modularny punkt startowy
-- **`xxxotsrc.lua`** → **`barbel_mods/loader.lua`** — czysty punkt wejścia uruchamiany przez OTClient, przygotowany pod kolejne moduły (`barbel_mods/`), w pełni kompatybilny z trybem **Normalny (LPM)** vs **Czysty Klient (PPM)** w launcherze.
+- **🗺️ Rozsuwana minimapa i system 35 znaczników (`barbel_minimap`)** — powiększana, dokowana minimapa z nazwami stref, ścieżką auto-walka i pinezką celu, 35 ikonami znaczników (kolory, ramki, animacje, podgląd na żywo), szybkim menu PPM, stawianiem znacznika na polu oraz globalnym zapisem.
+- **📖 Ulepszony Bestiary Tracker (`barbel_bestiary`)** — wbudowana wyszukiwarka, licznik na pasku, klikalne wpisy oraz automatyczne sortowanie.
+- **👑 Bosstiary Tracker i Boss Cooldowns (`barbel_bosstiary`)** — wyszukiwarka i sortowanie w trackerze, opcja **Show no CD on top**, ukrywanie bossów pod PPM, przywracanie ukrytych oraz klikalna ikona zegara na kartach w oknie Bosstiary.
+- **⚙️ Poprawki QoL (`barbel_qol`)** — niezawodny *Look / Inspect* pod `LPM + PPM`, poprawione pozycjonowanie tooltipów (nie wychodzą poza ekran), automatyczne ukrywanie nieużywanych ikon PvP na **XXXOTS Long** oraz opcjonalny tytuł okna na Windows.
+- **📚 Zawsze aktualna baza `BarbelWiki`** — wbudowane dane z wiki serwera (bossy, potwory, ekwipunek, zestawy BiS, Kuźnia, Bossiero, Hunting Taski, NPC, questy, komendy oraz 72 składniki do Imbuementów), które automatycznie aktualizują się wraz ze zmianami na serwerze i wczytują się na żądanie (*lazy-loading*).
+- **⚡ Szybkie aktualizacje i bezpieczna instalacja** — przez **[xxxOTS-Launcher-unofficial](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial)** pakiet sam pobiera wyłącznie zmienione pliki i jest w pełni zgodny z uruchamianiem **z modami (LPM)** oraz jako **Czysty Klient (PPM)**.
 
 ---
 
+<a id="roadmapa"></a>
+## 🗺️ Roadmapa — Planowane funkcje
+
+> [!NOTE]
+> Poniższa lista przedstawia planowany kierunek rozwoju pakietu **BarbelMods**. Ma ona charakter orientacyjny — funkcje są wdrażane etapami bez sztywnych terminów, a ich kolejność i zakres mogą ulegać zmianom w trakcie prac.
+
+### 🗺️ Mapa, nawigacja i markery
+- **Zestaw markerów Real Tibia + Custom** — przeniesienie i dopracowanie gotowych markerów z Real Tibii pod mapę XXXOTS.
+
+### 📖 Bestiary, Bosstiary i Cyclopedia
+- **Opcjonalny Auto-Tracker Bestiary** — automatyczne śledzenie bitych potworów z możliwością włączenia/wyłączenia w opcjach.
+- **Poprawki Cyclopedii i charmów** — naprawa błędów Cyclopedii z Bestiary, poprawione popupy z cenami charmów, wyświetlanie *Charm Points* w pozostałych zakładkach oraz uproszczone, szybsze podpinanie charmów dopasowane do ich globalnego działania na serwerze.
+- **Auto-żywioł na bossy** — automatyczne podpowiadanie najlepszego żywiołu dla danego bossa.
+
+### 🏪 Market i NPC
+- **Pełny redesign Marketu** — odświeżony interfejs, automatyczne odświeżanie ofert oraz suwak/pasek do szybkiego wyboru ilości kupowanych przedmiotów.
+- **Nowe okno dialogowe NPC** — przeprojektowane okno rozmowy z NPC z opcją przełączenia z powrotem na klasyczne w ustawieniach.
+
+### 🪨 Kamienie i Historia Bossów
+- **Ulepszony system kamieni** — lepsza minimapa kamieni, sprawniejsze odświeżanie oraz powiadomienia o aktywnych kamieniach.
+- **Historia kamieni i bossów** — dziennik pokonanych kamieni i bossów z podziałem na konkretne bossy oraz zintegrowanym licznikiem lootu.
+
+### 🎨 Interfejs (UI i panele)
+- **Logowanie na wiele kont (*Multi-Account*)** — wygodna lista kont w stylu RubinOT umożliwiająca błyskawiczne przełączanie postaci i kont.
+- **Globalny zapis układu i rozmiaru paneli** — nowa zakładka w ustawieniach pozwalająca włączyć lub wyłączyć globalne zapamiętywanie pozycji i wielkości okien między postaciami.
+- **Tryb *Don't stretch window*** — zapisywanie aktualnej pozycji okna i blokada przypadkowego rozsuwania czatu.
+- **Ulepszony czat i Server Log** — konfiguracja *Server Loga*, wydzielenie osobnych zakładek **Loot** i **Server Info** oraz automatyczne otwieranie nowych wiadomości prywatnych w osobnej karcie.
+- **Lepsze zarządzanie grupami VIP** — możliwość zmiany nazwy (*rename*) i usuwania grup VIP.
+
+### ⚙️ QoL i poprawki
+- **Globalna lootlista** — współdzielenie jednej listy filtrów lootu między wszystkimi kontami i postaciami.
+- **Zbieraczka (*Auto-Pickup* z ziemi)** — automatyczne zbieranie przedmiotów z lootlisty leżących na ziemi w zasięgu wzroku (z wykorzystaniem *Browse Field*).
+- **Daily Reward Auto-Close** — automatyczne zamykanie okna nagrody dziennej (wyłącznie dla *Reward Shrine*).
+- **Domyślne ustawienia analyzerów** — wyłączone wykresy i domyślnie włączony *Raw EXP* w oknach *Skills / Loot / XP Analyzer*.
+- **Naprawa zapamiętywania plecaków i Store Inboxa** — stabilne przywracanie otwartych kontenerów i zakładek po relogu.
+- **Poprawki wizualne i HUD** — naprawa przezroczystości (*transparencji*), blokada zasłaniania okienek przez czat oraz blokada wyskakujących tooltipów na ikonach statusu HUD przy paskach (np. *Haste*).
+
+### 🤖 Ulepszenia wbudowanego `XXXBot`
+- **Targeting i wybór celu** — ulepszona obsługa run AoE, *Diamond Arrows* i progu HP dla Knighta, tryby zaznaczania (`LHP`, `HHP`, `Closest`), priorytet i podświetlanie **Fiendów**, listy potworów ignorowanych i priorytetowych, dodawanie potworów pomocniczych pod bossy (np. *Drume*) oraz rozdzielenie zakładki ataku na **Bossy** i **Potwory** (z opcją trybu połączonego).
+- **Czary, runy i combo** — połączenie run i czarów w jedną kolejkę z priorytetem cooldownów od pierwszego wpisu, *Auto-Aim* dla czarów, kategorie i wyszukiwarka czarów z zachowaniem przeciągania (*drag & drop*), naprawiona weryfikacja zasięgu (stały dystans *Single Target*, limitowany zasięg *AoE*) oraz gotowe combo dla **EK** i **RP**.
+- **Zunifikowane leczenie i wsparcie** — jeden inteligentny moduł potionów (3 sloty, automatyczne rozpoznawanie HP% vs Mana% na podstawie typu mikstury, priorytety, suwaki, strzałki, ręczne wpisywanie i ukrywanie zbędnych opcji u profesji magicznych), przebudowana lista *Heal Sio*, lepsze warunki dla *Utamo Vita* / *Cancel Utamo Vita* oraz wsparcie dla *Utura* / *Utura Gran*.
+- **Pierścienie, amulety i zestawy EQ** — tryb **„Zawsze w walce”** (poza PZ / przy potworach) dla amuletów i ringów z powrotem do domyślnego po wyczerpaniu (np. *Green Plasma*) oraz nadrzędnymi warunkami ratunkowymi (np. *Might Ring < 20% HP*); menedżer zestawów EQ z nazywaniem, ikonkami, przyciskiem **„Zapisz założony”** oraz opcją **„Zostaw puste”** do zdejmowania przedmiotów z imbuementami.
+- **Komfort działania** — rozszerzony *Auto-Food* (wszystko + lista ulubionych) oraz poprawka *Auto-Mount* zapewniająca natychmiastowe włączanie wierzchowca po wyjściu z PZ.
+
+---
+
+<a id="instalacja"></a>
 ## 📥 Instalacja i aktualizacje
 
-### 🚀 Zalecana — przez [xxxOTS-Launcher-unofficial](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial) *(Delta Updates)*
+### 🚀 Zalecana — przez [xxxOTS-Launcher-unofficial](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial)
 1. Pobierz i uruchom **[xxxOTS-Launcher-unofficial](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial)**.
-2. Launcher automatycznie sprawdza najnowszy `mods-manifest.json` z zakładki **Releases** tego repozytorium i pobiera wyłącznie nowe lub zmodyfikowane pliki do folderu `mods/`.
-3. Wszystkie pliki z `barbel_mods/` i `xxxotsrc.lua` są chronione przez reguły ochrony launchera.
+2. W zakładce **Ustawienia → Aktualizacje** upewnij się, że przełącznik **BarbelMods** jest włączony dla wybranego serwera.
+3. Launcher sam pobiera aktualizacje modów i wiki do folderu `mods/` oraz chroni je podczas aktualizacji bazowego klienta gry.
 
-### 🛠️ Ręczna
+<details>
+<summary><strong>🛠️ Instalacja ręczna (bez launchera)</strong></summary>
+
+<br>
+
 1. Pobierz pliki z najnowszego wydania (**[Releases](https://github.com/barbeldsgn/xxxOTS-Client-unofficial/releases/latest)**) lub sklonuj repozytorium.
-2. Skopiuj plik `xxxotsrc.lua` oraz cały folder `barbel_mods/` bezpośrednio do katalogu `mods/` w swoim kliencie OTClient.
-3. Uruchom klienta — `xxxotsrc.lua` automatycznie załaduje `barbel_mods/loader.lua` i `BarbelWiki`.
+2. Skopiuj plik `xxxotsrc.lua` oraz cały katalog `barbel_mods/` bezpośrednio do folderu `mods/` w swoim kliencie OTClient.
+3. Uruchom klienta — pakiet załaduje się automatycznie przy starcie gry.
+
+</details>
 
 ---
 
+<a id="dokumentacja"></a>
 ## 📚 Powiązane projekty i dokumentacja
 
 | Zasób | Opis |
 | :--- | :--- |
-| 📋 **[`CHANGELOG-v0.0.1.md`](CHANGELOG-v0.0.1.md)** | Pełna lista zmian w wersji **`v0.0.1`** |
-| 🚀 **[`xxxOTS-Launcher-unofficial`](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial)** | Nieoficjalny launcher (macOS & Windows) z obsługą aktualizacji delta |
-| 📄 **[`LICENSE.md`](LICENSE.md)** | Warunki licencji projektu |
+| 📋 **[`CHANGELOG.md`](CHANGELOG.md)** | Pełna historia zmian (aktualna wersja: **`v0.0.1`**) |
+| 🚀 **[`xxxOTS-Launcher-unofficial`](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial)** | Nieoficjalny launcher (macOS & Windows) z automatycznymi aktualizacjami |
+| 📄 **[`LICENSE.md`](LICENSE.md)** | Warunki licencji projektu 
+|

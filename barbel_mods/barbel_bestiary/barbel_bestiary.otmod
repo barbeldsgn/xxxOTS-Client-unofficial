@@ -1,0 +1,11 @@
+Module
+  name: barbel_bestiary
+  description: Ulepszenia Bestiary Tracker (wyszukiwarka, licznik na pasku, klikalnosc, sortowanie)
+  author: Barbel
+  sandboxed: true
+  autoload: false
+  reloadable: true
+  dependencies: [ game_interface, game_cyclopedia, barbel_lib ]
+  scripts: [ barbel_bestiary ]
+  @onLoad: init()
+  @onUnload: terminate()
