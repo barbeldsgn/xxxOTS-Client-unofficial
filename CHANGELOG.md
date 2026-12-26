@@ -1,7 +1,7 @@
 # 📋 Changelog — xxxOTS-Client-unofficial
 
 <!-- WIKI_STATUS:START -->
-> 📚 **Ostatnia aktualizacja BarbelWiki:** `2026-12-23`
+> 📚 **Ostatnia aktualizacja BarbelWiki:** `2026-12-21`
 <!-- WIKI_STATUS:END -->
 
 ---
