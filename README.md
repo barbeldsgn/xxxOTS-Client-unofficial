@@ -1,14 +1,14 @@
 <div align="center">
 
-# xxxOTS-Client-unofficial — `v0.1.0`
+# xxxOTS-Client-unofficial — `v0.2.0`
 
 **Nieoficjalny pakiet modów dla klienta XXXOTS**  
 OTClient &nbsp;·&nbsp; Automatyczne aktualizacje przez Launcher
 
 <br>
 
-[![Wersja](https://img.shields.io/badge/Wersja-v0.1.0-334155?style=for-the-badge&labelColor=0f172a)](https://github.com/barbeldsgn/xxxOTS-Client-unofficial/releases/latest)
-[![Changelog](https://img.shields.io/badge/Changelog-v0.1.0-10b981?style=for-the-badge&labelColor=1f2937)](CHANGELOG.md)
+[![Wersja](https://img.shields.io/badge/Wersja-v0.2.0-334155?style=for-the-badge&labelColor=0f172a)](https://github.com/barbeldsgn/xxxOTS-Client-unofficial/releases/latest)
+[![Changelog](https://img.shields.io/badge/Changelog-v0.2.0-10b981?style=for-the-badge&labelColor=1f2937)](CHANGELOG.md)
 
 [![Launcher](https://img.shields.io/badge/Launcher-xxxOTS--Launcher--unofficial-0284c7?style=for-the-badge&labelColor=0f172a&logo=github&logoColor=white)](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial)
 
@@ -19,7 +19,7 @@ OTClient &nbsp;·&nbsp; Automatyczne aktualizacje przez Launcher
 </div>
 
 <!-- WIKI_STATUS:START -->
-> 📚 **Ostatnia aktualizacja BarbelWiki:** `2026-12-21` &nbsp;·&nbsp; **Wersja:** `v0.1.0` &nbsp;·&nbsp; **[Changelog](CHANGELOG.md)**
+> 📚 **Ostatnia aktualizacja BarbelWiki:** `2026-12-21` &nbsp;·&nbsp; **Wersja:** `v0.2.0` &nbsp;·&nbsp; **[Changelog](CHANGELOG.md)**
 <!-- WIKI_STATUS:END -->
 
 ---
@@ -126,6 +126,6 @@ OTClient &nbsp;·&nbsp; Automatyczne aktualizacje przez Launcher
 
 | Zasób | Opis |
 | :--- | :--- |
-| 📋 **[`CHANGELOG.md`](CHANGELOG.md)** | Pełna historia zmian (aktualna wersja: **`v0.1.0`**) |
+| 📋 **[`CHANGELOG.md`](CHANGELOG.md)** | Pełna historia zmian (aktualna wersja: **`v0.2.0`**) |
 | 🚀 **[`xxxOTS-Launcher-unofficial`](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial)** | Nieoficjalny launcher (macOS & Windows) z automatycznymi aktualizacjami |
 | 📄 **[`LICENSE.md`](LICENSE.md)** | Warunki licencji projektu |
