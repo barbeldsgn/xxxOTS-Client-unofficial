@@ -43,12 +43,15 @@ OTClient &nbsp;·&nbsp; Automatyczne aktualizacje przez Launcher
 <a id="co-dziala"></a>
 ## ✨ Co już działa
 
-- **⚙️ Przebudowane okno Options (`barbel_options`)** — czytelny interfejs w kartach (100% EN) z transakcyjnym **Apply / Ok / Cancel**, ochroną hotkeyów i actionbarów, cross-platformowym *Open Folder* dla screenshotów (macOS/Windows), suwakami dźwięku 0–100% z podglądem na żywo oraz odświeżonymi sekcjami *Action Bars* i *General Hotkeys*.
+- **💬 Rozszerzony czat (`barbel_chat`)** — automatyczne otwieranie wiadomości prywatnych (PM) w nowej zakładce, *Read-Only Tab* oraz wydzielone zakładki **Event Log**, **Server Log** i **Loot Log** z konfiguracją w `Options`.
+- **🎒 Globalna lootlista (`barbel_quickloot`)** — jedna lista filtrów QuickLoot (*Skipped / Accepted*) współdzielona między wszystkimi kontami i postaciami.
+- **⌨️ Globalny guard pól tekstowych (`barbel_input`)** — blokada przypadkowego chodzenia (`WASD` / strzałki) i odpalania hotkeyów podczas pisania w dowolnym polu tekstowym oraz spójna obsługa klawisza `Esc`.
+- **⚙️ Przebudowane okno Options (`barbel_options`)** — czytelny interfejs w kartach (100% EN) z transakcyjnym **Apply / Ok / Cancel**, ochroną hotkeyów i actionbarów, kartą *Special Conditions* w HUD, cross-platformowym *Open Folder* dla screenshotów (macOS/Windows), suwakami dźwięku 0–100% z podglądem na żywo oraz odświeżonymi sekcjami *Action Bars* i *General Hotkeys*.
 - **📦 Rozbudowane okno Supply Stash (`barbel_stash`)** — dokowane panele *Categories* i *Filters* (12 trybów sortowania, dwuuchwytowy suwak ceny), wycena Market/NPC i wagi z `BarbelWiki`, znaczniki (*Pinned*, *Delivery*, *Imbuement*, *NPC*) w Stashu i plecakach oraz szybki modal wypłaty.
 - **🗺️ Rozsuwana minimapa i system 35 znaczników (`barbel_minimap`)** — powiększana, dokowana minimapa z nazwami stref, ścieżką auto-walka i pinezką celu, 35 ikonami znaczników (kolory, ramki, animacje, podgląd na żywo), szybkim menu PPM, stawianiem znacznika na polu oraz globalnym zapisem.
 - **📖 Ulepszony Bestiary Tracker (`barbel_bestiary`)** — wbudowana wyszukiwarka, licznik na pasku, klikalne wpisy oraz automatyczne sortowanie.
 - **👑 Bosstiary Tracker i Boss Cooldowns (`barbel_bosstiary`)** — wyszukiwarka i sortowanie w trackerze, opcja **Show no CD on top**, ukrywanie bossów pod PPM, przywracanie ukrytych oraz klikalna ikona zegara na kartach w oknie Bosstiary.
-- **⚙️ Poprawki QoL (`barbel_qol`)** — niezawodny *Look / Inspect* pod `LPM + PPM`, poprawione pozycjonowanie tooltipów (nie wychodzą poza ekran), automatyczne ukrywanie nieużywanych ikon PvP na **XXXOTS Long** oraz opcjonalny tytuł okna na Windows.
+- **🛠️ Poprawki QoL (`barbel_qol`)** — okno *Move Stackable Item* z polem ilości, przywrócone opisy czarów w *Wheel of Destiny*, opcje ukrycia paska statusów i HP/Many przy ekwipunku, poprawka ikon w *Imbuing Shrine*, domyślny *Raw XP* bez wykresów w analyserach, *Look / Inspect* pod `LPM + PPM`, poprawione tooltipy, ukrywanie ikon PvP na **XXXOTS Long** oraz opcjonalny tytuł okna na Windows.
 - **📚 Zawsze aktualna baza `BarbelWiki`** — wbudowane dane z wiki serwera (bossy, potwory, ekwipunek, zestawy BiS, Kuźnia, Bossiero, Hunting Taski, NPC, questy, komendy oraz 72 składniki do Imbuementów), które automatycznie aktualizują się wraz ze zmianami na serwerze i wczytują się na żądanie (*lazy-loading*).
 - **⚡ Szybkie aktualizacje i bezpieczna instalacja** — przez **[xxxOTS-Launcher-unofficial](https://github.com/barbeldsgn/xxxOTS-Launcher-unofficial)** pakiet sam pobiera wyłącznie zmienione pliki i jest w pełni zgodny z uruchamianiem **z modami (LPM)** oraz jako **Czysty Klient (PPM)**.
 
@@ -80,14 +83,11 @@ OTClient &nbsp;·&nbsp; Automatyczne aktualizacje przez Launcher
 - **Logowanie na wiele kont (*Multi-Account*)** — wygodna lista kont w stylu RubinOT umożliwiająca błyskawiczne przełączanie postaci i kont.
 - **Globalny zapis układu i rozmiaru paneli** — nowa zakładka w ustawieniach pozwalająca włączyć lub wyłączyć globalne zapamiętywanie pozycji i wielkości okien między postaciami.
 - **Tryb *Don't stretch window*** — zapisywanie aktualnej pozycji okna i blokada przypadkowego rozsuwania czatu.
-- **Ulepszony czat i Server Log** — konfiguracja *Server Loga*, wydzielenie osobnych zakładek **Loot** i **Server Info** oraz automatyczne otwieranie nowych wiadomości prywatnych w osobnej karcie.
 - **Lepsze zarządzanie grupami VIP** — możliwość zmiany nazwy (*rename*) i usuwania grup VIP.
 
 ### ⚙️ QoL i poprawki
-- **Globalna lootlista** — współdzielenie jednej listy filtrów lootu między wszystkimi kontami i postaciami.
 - **Zbieraczka (*Auto-Pickup* z ziemi)** — automatyczne zbieranie przedmiotów z lootlisty leżących na ziemi w zasięgu wzroku (z wykorzystaniem *Browse Field*).
 - **Daily Reward Auto-Close** — automatyczne zamykanie okna nagrody dziennej (wyłącznie dla *Reward Shrine*).
-- **Domyślne ustawienia analyzerów** — wyłączone wykresy i domyślnie włączony *Raw EXP* w oknach *Skills / Loot / XP Analyzer*.
 - **Naprawa zapamiętywania plecaków i Store Inboxa** — stabilne przywracanie otwartych kontenerów i zakładek po relogu.
 - **Poprawki wizualne i HUD** — naprawa przezroczystości (*transparencji*), blokada zasłaniania okienek przez czat oraz blokada wyskakujących tooltipów na ikonach statusu HUD przy paskach (np. *Haste*).
 

@@ -8,12 +8,15 @@ local EXPERT_BOX_IDS = { 'whiteDoveBox', 'whiteHandBox', 'yellowHandBox', 'redFi
 
 local isApplied = false
 local applyEvent = nil
+local lateApplyEvent = nil
 local savedState = nil
 
 local origExpertMode = nil
 local wrappedExpertMode = nil
 local origUnjustifiedToggle = nil
 local wrappedUnjustifiedToggle = nil
+local origUnjustifiedOpen = nil
+local wrappedUnjustifiedOpen = nil
 local origUpdateDisplayedList = nil
 local wrappedUpdateDisplayedList = nil
 local origUpdateAvailableList = nil
@@ -24,6 +27,10 @@ local function cancelApplyEvent()
   if applyEvent then
     removeEvent(applyEvent)
     applyEvent = nil
+  end
+  if lateApplyEvent then
+    removeEvent(lateApplyEvent)
+    lateApplyEvent = nil
   end
 end
 
@@ -221,8 +228,11 @@ local function hidePvpOnLong()
   end
 
   local upBtn, upWin = getUnjustifiedWidgets()
-  if upWin and upWin:isVisible() then
-    upWin:close()
+  if upWin then
+    if upWin:isVisible() then
+      upWin:close()
+    end
+    upWin:hide()
   end
   if upBtn then
     upBtn:setOn(false)
@@ -387,6 +397,26 @@ function M.init()
     upMod.toggle = wrappedUnjustifiedToggle
   end
 
+  if upMod and type(upMod.onMiniWindowOpen) == 'function' then
+    origUnjustifiedOpen = upMod.onMiniWindowOpen
+    wrappedUnjustifiedOpen = function(...)
+      if isApplied and isXxxotsLongWorld() then
+        local upBtn, upWin = getUnjustifiedWidgets()
+        if upWin then
+          upWin:close()
+          upWin:hide()
+        end
+        if upBtn then
+          upBtn:setOn(false)
+          upBtn:hide()
+        end
+        return
+      end
+      return origUnjustifiedOpen(...)
+    end
+    upMod.onMiniWindowOpen = wrappedUnjustifiedOpen
+  end
+
   local mp = modules and modules.game_mainpanel
   if mp then
     if type(mp.updateDisplayedButtonsList) == 'function' then
@@ -424,6 +454,10 @@ function M.onGameStart()
     applyEvent = nil
     refreshForCurrentWorld()
   end, 80)
+  lateApplyEvent = scheduleEvent(function()
+    lateApplyEvent = nil
+    refreshForCurrentWorld()
+  end, 450)
 end
 
 function M.onGameEnd()
@@ -444,6 +478,9 @@ function M.terminate()
   local upMod = modules and modules.game_unjustifiedpoints
   if upMod and origUnjustifiedToggle and upMod.toggle == wrappedUnjustifiedToggle then
     upMod.toggle = origUnjustifiedToggle
+  end
+  if upMod and origUnjustifiedOpen and upMod.onMiniWindowOpen == wrappedUnjustifiedOpen then
+    upMod.onMiniWindowOpen = origUnjustifiedOpen
   end
 
   local mp = modules and modules.game_mainpanel

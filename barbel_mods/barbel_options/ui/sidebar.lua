@@ -11,6 +11,7 @@ local listWidget = nil
 local registry = nil
 local onSelectCallback = nil
 local expandedCatId = nil
+local activeCatId = nil
 local activeSubId = nil
 local blocksById = {}
 
@@ -38,7 +39,8 @@ local function applyBlockState(catId, isExpanded)
   end
 
   if entry.mainBtn then
-    entry.mainBtn:setChecked(isExpanded)
+    local isMainActive = (activeCatId == catId and activeSubId == nil)
+    entry.mainBtn:setChecked(isExpanded or isMainActive)
     local arrow = entry.mainBtn:getChildById('arrow')
     if arrow then
       arrow:setVisible(subCount > 0)
@@ -47,8 +49,12 @@ local function applyBlockState(catId, isExpanded)
   end
 end
 
-local function updateSubSelectionVisuals()
-  for _, entry in pairs(blocksById) do
+local function updateSelectionVisuals()
+  for catId, entry in pairs(blocksById) do
+    if entry.mainBtn and not entry.mainBtn:isDestroyed() then
+      local isMainActive = (activeCatId == catId and activeSubId == nil)
+      entry.mainBtn:setChecked(expandedCatId == catId or isMainActive)
+    end
     for i = 1, #entry.subButtons do
       local sb = entry.subButtons[i]
       if sb.btn and not sb.btn:isDestroyed() then
@@ -68,6 +74,7 @@ function M.init(sidebarListWidget, registryModule, onSelect)
   registry = registryModule
   onSelectCallback = onSelect
   expandedCatId = nil
+  activeCatId = nil
   activeSubId = nil
   blocksById = {}
 end
@@ -78,7 +85,9 @@ function M.select(catId, subId)
   if not cat then return false end
 
   local subs = registry.getSortedSubcategories(cat)
+  local hasOwnContent = registry.categoryHasContent and registry.categoryHasContent(cat) or false
   local targetSub = nil
+
   if subId then
     for i = 1, #subs do
       if subs[i].id == subId then
@@ -87,21 +96,23 @@ function M.select(catId, subId)
       end
     end
   end
-  if not targetSub and #subs > 0 then
+
+  if not targetSub and not hasOwnContent and #subs > 0 then
     targetSub = subs[1]
   end
 
-  local prevCat = expandedCatId
+  local prevExpanded = expandedCatId
   expandedCatId = cat.id
+  activeCatId = cat.id
   activeSubId = targetSub and targetSub.id or nil
 
-  if prevCat and prevCat ~= expandedCatId then
-    applyBlockState(prevCat, false)
+  if prevExpanded and prevExpanded ~= expandedCatId then
+    applyBlockState(prevExpanded, false)
   end
   applyBlockState(expandedCatId, true)
-  updateSubSelectionVisuals()
+  updateSelectionVisuals()
 
-  if onSelectCallback and targetSub then
+  if onSelectCallback and (targetSub or hasOwnContent) then
     onSelectCallback(cat, targetSub)
   end
   return true
@@ -154,11 +165,32 @@ function M.rebuild()
 
     if mainBtn then
       mainBtn.onClick = function()
-        if expandedCatId == cat.id then
-          applyBlockState(cat.id, false)
-          expandedCatId = nil
+        local hasOwnContent = registry and registry.categoryHasContent and registry.categoryHasContent(cat) or false
+        if hasOwnContent then
+          -- Dla kategorii z wlasna trescia: najpierw otworz jej strone glowna, dopiero ponowny klik zwija/rozwija podkategorie
+          if activeCatId ~= cat.id or activeSubId ~= nil then
+            M.select(cat.id, nil)
+          else
+            if expandedCatId == cat.id then
+              expandedCatId = nil
+              applyBlockState(cat.id, false)
+            else
+              local prevExpanded = expandedCatId
+              expandedCatId = cat.id
+              if prevExpanded and prevExpanded ~= cat.id then
+                applyBlockState(prevExpanded, false)
+              end
+              applyBlockState(cat.id, true)
+            end
+            updateSelectionVisuals()
+          end
         else
-          M.select(cat.id, subs[1] and subs[1].id or nil)
+          if expandedCatId == cat.id then
+            applyBlockState(cat.id, false)
+            expandedCatId = nil
+          else
+            M.select(cat.id, subs[1] and subs[1].id or nil)
+          end
         end
       end
     end
@@ -173,11 +205,11 @@ function M.rebuild()
     applyBlockState(cat.id, expandedCatId == cat.id)
   end
 
-  updateSubSelectionVisuals()
+  updateSelectionVisuals()
 end
 
 function M.getActiveSelection()
-  return expandedCatId, activeSubId
+  return activeCatId, activeSubId
 end
 
 function M.terminate()
@@ -188,6 +220,7 @@ function M.terminate()
   registry = nil
   onSelectCallback = nil
   expandedCatId = nil
+  activeCatId = nil
   activeSubId = nil
   blocksById = {}
 end

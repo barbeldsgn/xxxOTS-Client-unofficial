@@ -120,6 +120,13 @@ local function attachFlagMenu(mm, flagWidget)
     return
   end
 
+  flagWidget.onMousePress = function(widget, mousePos, button)
+    if button == MouseLeftButton or button == MouseRightButton then
+      return true
+    end
+    return false
+  end
+
   flagWidget.onMouseRelease = function(widget, mousePos, button)
     if button == MouseLeftButton then
       local player = g_game.getLocalPlayer()
@@ -130,7 +137,7 @@ local function attachFlagMenu(mm, flagWidget)
         modules.game_textmessage.displayStatusMessage(tr('Destination is out of range.'))
         return false
       end
-      if mm.autowalk then
+      if mm.autowalk ~= false then
         if callbacks and callbacks.onMinimapClick then
           callbacks.onMinimapClick(widget.pos)
         end

@@ -1,0 +1,11 @@
+Module
+  name: barbel_input
+  description: Globalny guard pol tekstowych (WASD/strzalki/hotkeye) i menedzer Esc
+  author: Barbel
+  sandboxed: true
+  autoload: false
+  reloadable: true
+  dependencies: [ game_interface, game_hotkeys, game_console ]
+  scripts: [ barbel_input ]
+  @onLoad: init()
+  @onUnload: terminate()

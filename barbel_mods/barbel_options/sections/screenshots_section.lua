@@ -10,7 +10,21 @@ local PVP_EVENT_KEYS = {
 }
 
 local eventCheckboxes = {}
+local eventOptCache = {}
 local eventsContainerRef = nil
+
+local function getEventOpt(shotMgr, key)
+  local opt = eventOptCache[key]
+  if not opt then
+    opt = {
+      id = key,
+      get = function() return shotMgr.getEventEnabled(key) end,
+      set = function(v) shotMgr.setEventEnabled(key, v) end,
+    }
+    eventOptCache[key] = opt
+  end
+  return opt
+end
 
 local function shouldHidePvpEvents()
   if BarbelLib and type(BarbelLib.isUltra) == 'function' then
@@ -38,7 +52,7 @@ local function refreshEventCheckboxes(shotMgr, draftMgr)
   end
   for key, cb in pairs(eventCheckboxes) do
     if cb and not cb:isDestroyed() then
-      local val = draftMgr and (draftMgr.getValue(key) == true) or shotMgr.getEventEnabled(key)
+      local val = draftMgr and (draftMgr.getValue(getEventOpt(shotMgr, key)) == true) or shotMgr.getEventEnabled(key)
       cb:setChecked(val)
     end
   end
@@ -131,7 +145,7 @@ function M.register(registry, shotMgr, draftMgr, cardRenderer)
       for i = 1, #visible do
         local ev = visible[i]
         if draftMgr then
-          draftMgr.setDraft({ id = ev.key, get = function() return shotMgr.getEventEnabled(ev.key) end, set = function(v) shotMgr.setEventEnabled(ev.key, v) end }, ev.default)
+          draftMgr.setDraft(getEventOpt(shotMgr, ev.key), ev.default)
         else
           shotMgr.setEventEnabled(ev.key, ev.default)
         end
@@ -155,6 +169,9 @@ function M.register(registry, shotMgr, draftMgr, cardRenderer)
     type = 'custom',
     order = 10,
     dependsOn = { key = 'enableScreenshots', equals = true },
+    refresh = function()
+      refreshEventCheckboxes(shotMgr, draftMgr)
+    end,
     build = function(parent)
       eventCheckboxes = {}
       local visible = getVisibleEvents(shotMgr)
@@ -196,11 +213,7 @@ function M.register(registry, shotMgr, draftMgr, cardRenderer)
         cb:addAnchor(AnchorRight, 'parent', AnchorRight)
         cb:setMarginTop(idxInCol * rowH + 2)
 
-        local optObj = {
-          id = ev.key,
-          get = function() return shotMgr.getEventEnabled(ev.key) end,
-          set = function(v) shotMgr.setEventEnabled(ev.key, v) end,
-        }
+        local optObj = getEventOpt(shotMgr, ev.key)
         local cur = draftMgr and (draftMgr.getValue(optObj) == true) or shotMgr.getEventEnabled(ev.key)
         cb:setChecked(cur)
 

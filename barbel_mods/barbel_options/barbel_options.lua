@@ -10,9 +10,12 @@
 --   sections/sound_section.lua    - obsluga audio 0..100%, live preview i fix toggleMute
 --   sections/screenshots_section.lua - karty sekcji Misc. -> Screenshots
 --   sections/actionbars_section.lua  - karty sekcji Interface -> Action Bars (fix Bar 9 + potwierdzenia)
+--   sections/special_conditions_section.lua - karta Special Conditions w Interface -> HUD
 --   sections/keybinds_section.lua    - odswiezony uklad General Hotkeys (2 karty + dropdown z akcjami)
 --   sections/external_adapters.lua   - defensywne etykiety EN dla zewnetrznych paneli
 --   ui/styles_controls.otui       - style kart, wierszy opcji i kategorii lewego panelu
+--   ui/color_picker.otui          - style probki koloru i popupu Color Picker
+--   ui/color_picker.lua           - wspoldzielony popup Color Picker (presety + HEX)
 --   ui/sidebar.lua                - lewy panel kategorii (0px artefaktow, Misc. pinnedBottom)
 --   ui/card_renderer.lua          - renderer kart w prawym panelu i hostowanie paneli zewnetrznych
 --   ui/row_factory.lua            - fabryka wierszy opcji w kartach
@@ -26,18 +29,59 @@ local ScreenshotMgr = dofile('core/screenshot_manager.lua')
 local SoundSection = dofile('sections/sound_section.lua')
 local ScreenshotsSection = dofile('sections/screenshots_section.lua')
 local ActionBarsSection = dofile('sections/actionbars_section.lua')
+local SpecialConditionsSection = dofile('sections/special_conditions_section.lua')
 local KeybindsSection = dofile('sections/keybinds_section.lua')
 local ExternalAdapters = dofile('sections/external_adapters.lua')
 local OptionDefs = dofile('config/option_definitions.lua')
 local LayoutSchema = dofile('config/layout_schema.lua')
+local ColorPicker = dofile('ui/color_picker.lua')
 local Sidebar = dofile('ui/sidebar.lua')
 local CardRenderer = dofile('ui/card_renderer.lua')
 
 local controller = Controller:new()
 local ui = nil
-local currentSub = nil
+local currentTarget = nil
 local applyBtnRef = nil
 local statusLabelRef = nil
+
+local function registerCardsForTarget(targetId, cards)
+  if type(cards) ~= 'table' then return end
+  for g = 1, #cards do
+    local cardDef = cards[g]
+    Registry.registerGroup({
+      id = cardDef.id,
+      owner = 'barbel_options',
+      targetId = targetId,
+      title = cardDef.title,
+      order = cardDef.order or (g * 10),
+    })
+
+    if cardDef.options then
+      for o = 1, #cardDef.options do
+        local optKey = cardDef.options[o]
+        if type(optKey) == 'string' and optKey:sub(1, 1) == '@' then
+          Registry.registerOption({
+            id = cardDef.id .. '_sub_' .. o,
+            groupId = cardDef.id,
+            owner = 'barbel_options',
+            type = 'subheader',
+            label = optKey:sub(2),
+            order = o * 10,
+          })
+        else
+          local def = OptionDefs.get(optKey)
+          if def then
+            local entry = { id = optKey, groupId = cardDef.id, owner = 'barbel_options', order = o * 10 }
+            for k, v in pairs(def) do
+              entry[k] = v
+            end
+            Registry.registerOption(entry)
+          end
+        end
+      end
+    end
+  end
+end
 
 local function populateSchema()
   Registry.reset()
@@ -50,7 +94,12 @@ local function populateSchema()
       icon = catDef.icon,
       order = catDef.order,
       pinnedBottom = catDef.pinnedBottom,
+      selectable = catDef.selectable,
     })
+
+    if catDef.cards then
+      registerCardsForTarget(catDef.id, catDef.cards)
+    end
 
     if catDef.subcategories then
       for s = 1, #catDef.subcategories do
@@ -76,51 +125,17 @@ local function populateSchema()
         })
 
         if subDef.cards then
-          for g = 1, #subDef.cards do
-            local cardDef = subDef.cards[g]
-            Registry.registerGroup({
-              id = cardDef.id,
-              owner = 'barbel_options',
-              targetId = subDef.id,
-              title = cardDef.title,
-              order = g * 10,
-            })
-
-            if cardDef.options then
-              for o = 1, #cardDef.options do
-                local optKey = cardDef.options[o]
-                if type(optKey) == 'string' and optKey:sub(1, 1) == '@' then
-                  Registry.registerOption({
-                    id = cardDef.id .. '_sub_' .. o,
-                    groupId = cardDef.id,
-                    owner = 'barbel_options',
-                    type = 'subheader',
-                    label = optKey:sub(2),
-                    order = o * 10,
-                  })
-                else
-                  local def = OptionDefs.get(optKey)
-                  if def then
-                    local entry = { id = optKey, groupId = cardDef.id, owner = 'barbel_options', order = o * 10 }
-                    for k, v in pairs(def) do
-                      entry[k] = v
-                    end
-                    Registry.registerOption(entry)
-                  end
-                end
-              end
-            end
-          end
+          registerCardsForTarget(subDef.id, subDef.cards)
         end
       end
     end
   end
 end
 
-local function onSelectSubcategory(cat, sub)
-  currentSub = sub
+local function onSelectTarget(cat, sub)
+  currentTarget = sub or cat
   local nativePanels = modules.client_options and modules.client_options.panels or nil
-  CardRenderer.renderSubcategory(sub, nativePanels)
+  CardRenderer.renderTarget(currentTarget, nativePanels)
 end
 
 local function updateFooterStatus(pendingCount)
@@ -163,6 +178,7 @@ local function showWindow()
 end
 
 local function hideWindow(revertDraft)
+  ColorPicker.close()
   if not ui or ui:isDestroyed() then return end
   if revertDraft then
     DraftManager.cancel()
@@ -186,6 +202,13 @@ end
 
 local function openCategoryByName(categoryName, subcategoryName)
   showWindow()
+  -- Alias wstecznej kompatybilnosci: Interface -> Console przekierowuje na Chat
+  if type(categoryName) == 'string' and type(subcategoryName) == 'string' then
+    if categoryName:lower() == 'interface' and subcategoryName:lower() == 'console' then
+      return Sidebar.select('chat', nil)
+    end
+  end
+
   local cat = Registry.getCategoryByLabel(categoryName) or Registry.getCategory(categoryName)
   if not cat then
     return false
@@ -201,6 +224,12 @@ local function exportPublicApi()
     registerGroup = Registry.registerGroup,
     registerOption = Registry.registerOption,
     unregisterOwner = Registry.unregisterOwner,
+    openColorPicker = ColorPicker.open,
+    normalizeHex = ColorPicker.normalizeHex,
+    applyColorSwatch = ColorPicker.applySwatch,
+    setDraft = DraftManager.setDraft,
+    getDraftValue = DraftManager.getValue,
+    refreshValues = CardRenderer.refreshValues,
     show = showWindow,
     hide = hideWindow,
     toggle = toggleWindow,
@@ -209,6 +238,7 @@ local function exportPublicApi()
 end
 
 function controller:onInit()
+  g_ui.importStyle('ui/color_picker.otui')
   g_ui.importStyle('ui/styles_controls.otui')
   ui = g_ui.displayUI('barbel_options')
   if not ui then
@@ -229,12 +259,13 @@ function controller:onInit()
   SoundSection.init()
   CharHotkeysGuard.init()
   ScreenshotMgr.init()
-  DraftManager.init(OptionDefs, SoundSection, updateFooterStatus)
-  Sidebar.init(sidebarList, Registry, onSelectSubcategory)
-  CardRenderer.init(cardsArea, contentScrollBar, customHost, OptionDefs, Registry, DraftManager.getValue, DraftManager.setDraft)
+  DraftManager.init(OptionDefs, SoundSection, updateFooterStatus, Registry)
+  Sidebar.init(sidebarList, Registry, onSelectTarget)
+  CardRenderer.init(cardsArea, contentScrollBar, customHost, OptionDefs, Registry, DraftManager.getValue, DraftManager.setDraft, ColorPicker)
 
   populateSchema()
   ActionBarsSection.register(Registry)
+  SpecialConditionsSection.register(Registry)
   ScreenshotsSection.register(Registry, ScreenshotMgr, DraftManager, CardRenderer)
   Bridge.adoptExistingExternalPanels(Registry)
   ExternalAdapters.applyTechnicalLogLabels()
@@ -243,9 +274,9 @@ function controller:onInit()
 
   Registry.onChanged(function()
     Sidebar.rebuild()
-    if ui and not ui:isDestroyed() and ui:isVisible() and currentSub then
+    if ui and not ui:isDestroyed() and ui:isVisible() and currentTarget then
       local nativePanels = modules.client_options and modules.client_options.panels or nil
-      CardRenderer.renderSubcategory(currentSub, nativePanels)
+      CardRenderer.renderTarget(currentTarget, nativePanels)
     end
   end)
 
@@ -298,12 +329,14 @@ function controller:onTerminate()
   Bridge.uninstall()
   KeybindsSection.terminate()
   ExternalAdapters.terminate()
+  SpecialConditionsSection.terminate()
   ActionBarsSection.terminate()
   ScreenshotMgr.terminate()
   CharHotkeysGuard.terminate()
   DraftManager.terminate()
   SoundSection.terminate()
   Registry.clearListeners()
+  ColorPicker.terminate()
   CardRenderer.terminate()
   Sidebar.terminate()
   Registry.reset()
@@ -312,7 +345,7 @@ function controller:onTerminate()
     ui:destroy()
   end
   ui = nil
-  currentSub = nil
+  currentTarget = nil
   applyBtnRef = nil
   statusLabelRef = nil
 

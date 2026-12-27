@@ -369,7 +369,10 @@ local function attachSearchBar(kind)
   local origKeyPress = searchEdit.onKeyPress
   searchEdit.onKeyPress = function(widget, keyCode, keyboardModifiers)
     if keyCode == KeyEscape then
-      widget:clearFocus()
+      local parent = widget:getParent()
+      if parent and type(parent.focusChild) == 'function' then
+        parent:focusChild(nil)
+      end
       if state.focusUnbound then
         state.focusUnbound = false
         bindWalkKeys()

@@ -77,6 +77,10 @@ local prepareWithdraw = nil
 local suspendForExternal = nil
 
 local escapeHandler = function()
+  local inputMod = g_modules and g_modules.getModule('barbel_input')
+  if inputMod and inputMod:isLoaded() then
+    return
+  end
   if onStashEscape then
     onStashEscape()
   end
@@ -474,6 +478,12 @@ local function ensureWindow()
   local itemsPanel = W.window:recursiveGetChildById('itemsPanel')
   local scrollbar = W.window:recursiveGetChildById('itemsPanelListScrollBar')
   W.searchEdit = W.window:recursiveGetChildById('searchEdit')
+  if W.searchEdit then
+    local controlsBar = W.searchEdit:getParent()
+    if controlsBar and type(controlsBar.setFocusable) == 'function' then
+      controlsBar:setFocusable(true)
+    end
+  end
   W.clearSearchBtn = W.window:recursiveGetChildById('clearSearchButton')
   W.categoriesToggleBtn = W.window:recursiveGetChildById('categoriesToggleBtn')
   W.filtersToggleBtn = W.window:recursiveGetChildById('filtersToggleBtn')
@@ -759,6 +769,16 @@ local function onSupplyStashEnter(payload)
     if W.window and not W.window:isDestroyed() and W.window:isVisible() then
       W.window:raise()
       W.window:focus()
+      if W.searchEdit and not W.searchEdit:isDestroyed() and W.searchEdit:isVisible() then
+        local parent = W.searchEdit:getParent()
+        if parent and type(W.window.focusChild) == 'function' then
+          pcall(W.window.focusChild, W.window, parent, ActiveFocusReason)
+        end
+        if parent and type(parent.focusChild) == 'function' then
+          pcall(parent.focusChild, parent, W.searchEdit, ActiveFocusReason)
+        end
+        W.searchEdit:focus()
+      end
     end
   end)
 end
@@ -779,6 +799,17 @@ local function restoreFromSuspend()
     FiltersPanel.show(W.window)
   end
   refreshView()
+  addEvent(function()
+    if W.window and not W.window:isDestroyed() and W.window:isVisible()
+      and W.searchEdit and not W.searchEdit:isDestroyed() and W.searchEdit:isVisible()
+    then
+      local parent = W.searchEdit:getParent()
+      if parent and type(parent.focusChild) == 'function' then
+        pcall(parent.focusChild, parent, W.searchEdit, ActiveFocusReason)
+      end
+      W.searchEdit:focus()
+    end
+  end)
 end
 
 suspendForExternal = function(isExternalVisibleFn)
@@ -833,6 +864,10 @@ local function onPlayerPositionChange(_, newPos)
 end
 
 function onStashEscape()
+  local inputMod = modules and modules.barbel_input
+  if inputMod and type(inputMod.isEscapeSuppressed) == 'function' and inputMod.isEscapeSuppressed() then
+    return
+  end
   if not W.window or W.window:isDestroyed() or not W.window:isVisible() then
     return
   end

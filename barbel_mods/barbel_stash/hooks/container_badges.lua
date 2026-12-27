@@ -142,10 +142,16 @@ function M.install(dp, badges)
   end
 
   installed = true
+  if BarbelLib then
+    BarbelLib.refreshContainerBadges = M.refreshAllOpenContainers
+  end
   M.refreshAllOpenContainers()
 end
 
 function M.uninstall()
+  if BarbelLib and BarbelLib.refreshContainerBadges == M.refreshAllOpenContainers then
+    BarbelLib.refreshContainerBadges = nil
+  end
   if handlers and Container then
     pcall(function()
       disconnect(Container, handlers)

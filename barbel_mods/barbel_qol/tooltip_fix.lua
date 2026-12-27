@@ -22,6 +22,41 @@ local wrappedHideSpecial = nil
 local activeSpecialLabel = nil
 local mouseMoveConnected = false
 local specialMoveConnected = false
+local hideHudStatusTooltips = false
+
+function M.setHideHudStatusTooltips(enabled)
+  hideHudStatusTooltips = (enabled == true)
+end
+
+local function isCursorOverHudStatusIcon()
+  if not hideHudStatusTooltips or not rootWidget or rootWidget:isDestroyed() then
+    return false
+  end
+  local mousePos = g_window and g_window.getMousePosition and g_window.getMousePosition()
+  if not mousePos then
+    return false
+  end
+  local widget = rootWidget:recursiveGetChildByPos(mousePos)
+  if not widget then
+    return false
+  end
+  local cur = widget
+  local insideStatus = false
+  for _ = 1, 20 do
+    if not cur or cur:isDestroyed() then
+      break
+    end
+    local id = cur:getId()
+    if id == 'maininventorypanel' then
+      -- Nie blokuj tooltipow z paska statusow w ekwipunku, tylko na HUD przy pasku HP
+      return false
+    elseif id == 'icons' or id == 'manashield' or id == 'harmony' or id == 'serene' then
+      insideStatus = true
+    end
+    cur = cur:getParent()
+  end
+  return insideStatus
+end
 
 local function getRootBounds()
   if rootWidget and not rootWidget:isDestroyed() then
@@ -173,6 +208,9 @@ function M.init()
 
   origDisplay = g_tooltip.display
   wrappedDisplay = function(...)
+    if isCursorOverHudStatusIcon() then
+      return
+    end
     local res = origDisplay(...)
     local ok, err = xpcall(function()
       repositionLabel(getToolTipLabel(), true)
@@ -188,6 +226,9 @@ function M.init()
   if type(g_tooltip.parseColoreDisplay) == 'function' then
     origParseColored = g_tooltip.parseColoreDisplay
     wrappedParseColored = function(...)
+      if isCursorOverHudStatusIcon() then
+        return
+      end
       local res = origParseColored(...)
       local ok, err = xpcall(function()
         repositionLabel(getToolTipLabel(), true)

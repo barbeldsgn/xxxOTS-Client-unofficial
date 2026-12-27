@@ -1,0 +1,11 @@
+Module
+  name: barbel_chat
+  description: Rozszerzenia czatu XXXOTS: PM w nowej zakladce, Read-Only Tab, Event Log, Server Log i Loot Log
+  author: Barbel
+  sandboxed: true
+  autoload: false
+  reloadable: true
+  dependencies: [ game_console, game_textmessage, barbel_lib, barbel_options ]
+  scripts: [ barbel_chat ]
+  @onLoad: init()
+  @onUnload: terminate()

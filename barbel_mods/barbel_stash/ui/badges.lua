@@ -181,12 +181,16 @@ function M.applyContainerSlotBadges(itemWidget, item, dataProvider)
     return
   end
 
+  local opts = BarbelLib and BarbelLib.containerBadgeOptions or nil
+  local allowDelivery = (not opts) or (opts.showDelivery ~= false)
+  local allowImbu = (not opts) or (opts.showImbu ~= false)
+
   local count = 0
-  if dataProvider.isDeliveryPoolItem(itemId) then
+  if allowDelivery and dataProvider.isDeliveryPoolItem(itemId) then
     count = count + 1
     tmpList[count] = 'delivery'
   end
-  if dataProvider.isImbuementItem(itemId) then
+  if allowImbu and dataProvider.isImbuementItem(itemId) then
     count = count + 1
     tmpList[count] = 'imbuement'
   end

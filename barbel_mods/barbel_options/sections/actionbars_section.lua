@@ -25,6 +25,71 @@ local function askConfirm(title, message, onYes)
   end
 end
 
+local function buildVisibilityRow(parent, labelText, masterKey, barKeys)
+  local row = g_ui.createWidget('Panel', parent)
+  row:setHeight(24)
+
+  local getOpt = modules.client_options and modules.client_options.getOption
+  local setOpt = modules.client_options and modules.client_options.setOption
+
+  local masterVal = getOpt and (getOpt(masterKey) == true) or false
+  local masterCb = g_ui.createWidget('CheckBox', row)
+  masterCb:setId('abVisMaster_' .. masterKey)
+  masterCb:setText(labelText)
+  masterCb:setWidth(160)
+  masterCb:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+  masterCb:addAnchor(AnchorVerticalCenter, 'parent', AnchorVerticalCenter)
+  masterCb:setMarginLeft(2)
+  masterCb:setChecked(masterVal)
+
+  local function setBarVisualState(cb, enabled)
+    cb:setEnabled(enabled)
+    cb:setOpacity(enabled and 1.0 or 0.45)
+    cb:setColor(enabled and '#dfdfdf' or '#707070')
+  end
+
+  local barCbs = {}
+  local prevCb = nil
+  for i = 3, 1, -1 do
+    local key = barKeys[i]
+    local cb = g_ui.createWidget('CheckBox', row)
+    cb:setId('abVisBar_' .. key)
+    cb:setText('Bar ' .. i)
+    cb:setWidth(56)
+    cb:addAnchor(AnchorVerticalCenter, 'parent', AnchorVerticalCenter)
+    if not prevCb then
+      cb:addAnchor(AnchorRight, 'parent', AnchorRight)
+      cb:setMarginRight(2)
+    else
+      cb:addAnchor(AnchorRight, prevCb:getId(), AnchorLeft)
+      cb:setMarginRight(8)
+    end
+    cb:setChecked(getOpt and (getOpt(key) == true) or false)
+    setBarVisualState(cb, masterVal)
+    cb.onCheckChange = function(_, checked)
+      if setOpt then
+        setOpt(key, checked == true)
+      end
+    end
+    barCbs[i] = cb
+    prevCb = cb
+  end
+
+  masterCb.onCheckChange = function(_, checked)
+    local en = (checked == true)
+    if setOpt then
+      setOpt(masterKey, en)
+    end
+    for i = 1, 3 do
+      if barCbs[i] and not barCbs[i]:isDestroyed() then
+        setBarVisualState(barCbs[i], en)
+      end
+    end
+  end
+
+  return row
+end
+
 local function buildClearRow(parent, labelText, startIndex)
   local row = g_ui.createWidget('Panel', parent)
   row:setHeight(24)
@@ -99,7 +164,7 @@ function M.register(registry)
     end,
   })
 
-  -- Karta 2: Widocznosc paskow
+  -- Karta 2: Widocznosc paskow (kompaktowo: 1 wiersz na strone, Bar 1/2/3 w jednej linii)
   registry.registerGroup({
     id = 'ab_visibility',
     owner = 'barbel_options',
@@ -107,45 +172,21 @@ function M.register(registry)
     title = 'Action Bars Visibility',
     order = 20,
   })
-  local visOpts = {
-    { subheader = 'Bottom Action Bars' },
-    { id = 'allActionBar13',       label = 'Enable Bottom Action Bars (1-3)' },
-    { id = 'actionBarShowBottom1', label = 'Bottom Bar 1', dependsOn = { key = 'allActionBar13', equals = true } },
-    { id = 'actionBarShowBottom2', label = 'Bottom Bar 2', dependsOn = { key = 'allActionBar13', equals = true } },
-    { id = 'actionBarShowBottom3', label = 'Bottom Bar 3', dependsOn = { key = 'allActionBar13', equals = true } },
-    { subheader = 'Left Action Bars' },
-    { id = 'allActionBar46',       label = 'Enable Left Action Bars (1-3)' },
-    { id = 'actionBarShowLeft1',   label = 'Left Bar 1',   dependsOn = { key = 'allActionBar46', equals = true } },
-    { id = 'actionBarShowLeft2',   label = 'Left Bar 2',   dependsOn = { key = 'allActionBar46', equals = true } },
-    { id = 'actionBarShowLeft3',   label = 'Left Bar 3',   dependsOn = { key = 'allActionBar46', equals = true } },
-    { subheader = 'Right Action Bars' },
-    { id = 'allActionBar79',       label = 'Enable Right Action Bars (1-3)' },
-    { id = 'actionBarShowRight1',  label = 'Right Bar 1',  dependsOn = { key = 'allActionBar79', equals = true } },
-    { id = 'actionBarShowRight2',  label = 'Right Bar 2',  dependsOn = { key = 'allActionBar79', equals = true } },
-    { id = 'actionBarShowRight3',  label = 'Right Bar 3',  dependsOn = { key = 'allActionBar79', equals = true } },
+  local visRows = {
+    { id = 'ab_vis_bottom', label = 'Bottom Action Bars', master = 'allActionBar13', bars = { 'actionBarShowBottom1', 'actionBarShowBottom2', 'actionBarShowBottom3' } },
+    { id = 'ab_vis_left',   label = 'Left Action Bars',   master = 'allActionBar46', bars = { 'actionBarShowLeft1',   'actionBarShowLeft2',   'actionBarShowLeft3' } },
+    { id = 'ab_vis_right',  label = 'Right Action Bars',  master = 'allActionBar79', bars = { 'actionBarShowRight1',  'actionBarShowRight2',  'actionBarShowRight3' } },
   }
-  for i = 1, #visOpts do
-    local o = visOpts[i]
-    if o.subheader then
-      registry.registerOption({
-        id = 'ab_vis_sub_' .. i,
-        owner = 'barbel_options',
-        groupId = 'ab_visibility',
-        type = 'subheader',
-        label = o.subheader,
-        order = i * 10,
-      })
-    else
-      registry.registerOption({
-        id = o.id,
-        owner = 'barbel_options',
-        groupId = 'ab_visibility',
-        type = 'checkbox',
-        label = o.label,
-        dependsOn = o.dependsOn,
-        order = i * 10,
-      })
-    end
+  for i = 1, #visRows do
+    local r = visRows[i]
+    registry.registerOption({
+      id = r.id,
+      owner = 'barbel_options',
+      groupId = 'ab_visibility',
+      type = 'custom',
+      order = i * 10,
+      build = function(parent) return buildVisibilityRow(parent, r.label, r.master, r.bars) end,
+    })
   end
 
   -- Karta 3: Elementy przyciskow akcji
