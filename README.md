@@ -43,7 +43,7 @@ OTClient &nbsp;·&nbsp; Automatyczne aktualizacje przez Launcher
 <a id="co-dziala"></a>
 ## ✨ Co już działa
 
-- **💬 Rozszerzony czat (`barbel_chat`)** — automatyczne otwieranie wiadomości prywatnych (PM) w nowej zakładce, *Read-Only Tab* oraz wydzielone zakładki **Event Log**, **Server Log** i **Loot Log** z konfiguracją w `Options`.
+- **💬 Rozszerzony czat (`barbel_chat`)** — automatyczne otwieranie wiadomości prywatnych (PM) w nowej zakładce, *Read-Only Tab*, blokada przypadkowego rozsuwania czatu (*Don't stretch window*) oraz wydzielone zakładki **Event Log**, **Server Log** i **Loot Log** z konfiguracją w `Options`.
 - **🎒 Globalna lootlista (`barbel_quickloot`)** — jedna lista filtrów QuickLoot (*Skipped / Accepted*) współdzielona między wszystkimi kontami i postaciami.
 - **⌨️ Globalny guard pól tekstowych (`barbel_input`)** — blokada przypadkowego chodzenia (`WASD` / strzałki) i odpalania hotkeyów podczas pisania w dowolnym polu tekstowym oraz spójna obsługa klawisza `Esc`.
 - **⚙️ Przebudowane okno Options (`barbel_options`)** — czytelny interfejs w kartach (100% EN) z transakcyjnym **Apply / Ok / Cancel**, ochroną hotkeyów i actionbarów, kartą *Special Conditions* w HUD, cross-platformowym *Open Folder* dla screenshotów (macOS/Windows), suwakami dźwięku 0–100% z podglądem na żywo oraz odświeżonymi sekcjami *Action Bars* i *General Hotkeys*.
@@ -82,7 +82,6 @@ OTClient &nbsp;·&nbsp; Automatyczne aktualizacje przez Launcher
 ### 🎨 Interfejs (UI i panele)
 - **Logowanie na wiele kont (*Multi-Account*)** — wygodna lista kont w stylu RubinOT umożliwiająca błyskawiczne przełączanie postaci i kont.
 - **Globalny zapis układu i rozmiaru paneli** — nowa zakładka w ustawieniach pozwalająca włączyć lub wyłączyć globalne zapamiętywanie pozycji i wielkości okien między postaciami.
-- **Tryb *Don't stretch window*** — zapisywanie aktualnej pozycji okna i blokada przypadkowego rozsuwania czatu.
 - **Lepsze zarządzanie grupami VIP** — możliwość zmiany nazwy (*rename*) i usuwania grup VIP.
 
 ### ⚙️ QoL i poprawki
