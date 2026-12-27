@@ -6,6 +6,34 @@
 
 ---
 
+## `v0.2.0` [2026-12-27]
+
+**Przebudowane okna Options i Supply Stash oraz poprawki QoL**
+
+### ✨ Nowości
+
+* **⚙️ `barbel_options` (przebudowane okno Options):**
+  * Nowoczesny, spójny interfejs (100% EN) oparty na kartach, lewym panelu kategorii (`Misc.` przypięte u dołu) oraz publicznym rejestrze `_G.BarbelOptions` dla pozostałych modułów.
+  * Transakcyjny tryb roboczy (*Draft Manager*) dla przycisków **Apply / Ok / Cancel**.
+  * Ochrona hotkeyów i pasków akcji (*Character Hotkeys Guard*) przed utratą lub rozjechaniem po śmierci, relogu oraz przełączaniu *Chat On/Off*.
+  * Obsługa zrzutów ekranu (*Screenshots*): cross-platformowe **Open Folder** (macOS / Windows), weryfikacja PNG i auto-screenshoty.
+  * Odświeżona sekcja dźwięku (suwaki 0–100%, podgląd na żywo, poprawka `toggleMute`), sekcja *Action Bars* (w tym poprawka Bar 9 i potwierdzenia) oraz *General Hotkeys* (układ 2 kart + dropdown z akcjami).
+* **📦 `barbel_stash` (rozbudowane okno Supply Stash):**
+  * Pełny zamiennik `game_stash` z dokowanymi panelami **Categories** (w tym kontekstowy *Equipable Filter*) oraz **Filters** (12 trybów sortowania, filtr handlarza, zapisywanie i czyszczenie filtrów).
+  * Dwuuchwytowy, dynamiczny suwak ceny oraz pasek podsumowania z liczbą stacków, wagą oraz wyceną **Market / NPC** zasilaną danymi z `BarbelWiki` (Lolek, God Narox, wagi, Delivery, EQ).
+  * System znaczników (*badges*: **Pinned**, **Delivery**, **Imbuement**, **NPC**) zarówno w siatce Stasha, jak i w otwartych kontenerach/plecakach (z pominięciem przedmiotów z Tier > 0).
+  * Przebudowany modal wyboru ilości przy wypłacie ze Stasha oraz przypinanie ulubionych przedmiotów per postać (zapis JSON + `.bak`).
+
+### 🔧 Zmieniono i poprawiono
+
+* **`barbel_qol`:**
+  * Rozszerzono ukrywanie elementów PvP w panelu ekwipunku na serwerze **XXXOTS Long** (przycisk PvP oraz 4 tryby Expert PvP) wraz z podsuwaniem przycisku *Stop*, aby nie zostawała pusta luka.
+  * Poprawiono separator w tytule okna klienta na Windows na czyste ASCII (` - `) dla pełnej zgodności z Win32 `SetWindowTextA`.
+* **`loader.lua` i `barbel_lib`:**
+  * Zarejestrowano `barbel_options` oraz `barbel_stash` (jako zamiennik `game_stash`) w kolejności ładowania i w `BarbelLib.reloadAll()`.
+
+---
+
 ## `v0.1.0` [2026-12-27]
 
 **Pierwszy pełny pakiet modułów gracza: rozsuwana minimapa ze znacznikami, ulepszone Bestiary/Bosstiary oraz poprawki QoL**

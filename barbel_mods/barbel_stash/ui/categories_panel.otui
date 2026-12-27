@@ -1,0 +1,193 @@
+BarbelStashCategoryRow < UICheckBox
+  height: 24
+  background-color: #1a1a1a
+  border-width: 1
+  border-color: #2b2b2b
+  change-cursor-image: true
+  cursor: pointer
+
+  $hover !checked:
+    background-color: #242424
+    border-color: #424242
+
+  $checked:
+    background-color: #2e2e2e
+    border-color: #c8a656
+
+  UIItem
+    id: icon
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 5
+    size: 16 16
+    virtual: true
+    phantom: true
+    focusable: false
+
+  Label
+    id: label
+    anchors.left: icon.right
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+    margin-right: 18
+    font: verdana-11px-antialised
+    color: #dfdfdf
+    text-align: left
+    phantom: true
+
+  Label
+    id: arrowLabel
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 6
+    font: Verdana Bold-11px
+    color: #b8b8b8
+    text-auto-resize: true
+    visible: false
+    phantom: true
+
+BarbelStashSubCategoryRow < BarbelStashCategoryRow
+  height: 22
+  margin-left: 14
+  background-color: #151515
+
+BarbelStashLevelEdit < TextQtEdit
+  height: 20
+  width: 42
+  max-length: 4
+  text-align: center
+  font: verdana-11px-antialised
+
+  $disabled:
+    color: #707070
+    background-color: #222222
+    opacity: 0.5
+
+BarbelStashCategoriesWindow < Window
+  id: barbelStashCategoriesWindow
+  !text: tr('Categories')
+  size: 196 608
+  draggable: false
+  @onEscape: modules.barbel_stash.onStashEscape()
+
+  Panel
+    id: equipableBox
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 86
+    background-color: #141414
+    border-width: 1
+    border-color: #3c3c3c
+    padding: 5
+    visible: false
+
+    Label
+      id: equipableTitle
+      anchors.top: parent.top
+      anchors.horizontalCenter: parent.horizontalCenter
+      font: Verdana Bold-11px
+      color: #dfdfdf
+      !text: tr('Equipable Filter')
+      text-auto-resize: true
+
+    HorizontalSeparator
+      id: equipableSep
+      anchors.top: equipableTitle.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 3
+
+    QtCheckBox
+      id: myVocationCheck
+      anchors.top: equipableSep.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 5
+      !text: tr('My Vocation Only')
+
+    QtCheckBox
+      id: myLevelCheck
+      anchors.top: myVocationCheck.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 4
+      !text: tr('My Level Only')
+
+    Panel
+      id: levelRow
+      anchors.top: myLevelCheck.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 5
+      height: 20
+
+      Label
+        id: levelLabel
+        anchors.left: parent.left
+        anchors.verticalCenter: parent.verticalCenter
+        font: verdana-11px-antialised
+        color: #dfdfdf
+        !text: tr('Level:')
+        text-auto-resize: true
+
+        $disabled:
+          color: #707070
+
+      BarbelStashLevelEdit
+        id: minLevelEdit
+        anchors.left: levelLabel.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 3
+
+      Label
+        id: toLabel
+        anchors.left: minLevelEdit.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 3
+        font: verdana-11px-antialised
+        color: #dfdfdf
+        !text: tr('to')
+        text-auto-resize: true
+
+        $disabled:
+          color: #707070
+
+      BarbelStashLevelEdit
+        id: maxLevelEdit
+        anchors.left: toLabel.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 3
+
+  Panel
+    id: categoriesFrame
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-top: -4
+    background-color: #141414
+    border-width: 1
+    border-color: #3c3c3c
+    padding: 2
+
+    VerticalScrollBar
+      id: categoriesScrollBar
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      step: 24
+      pixels-scroll: true
+
+    ScrollablePanel
+      id: categoriesList
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.left: parent.left
+      anchors.right: categoriesScrollBar.left
+      clipping: true
+      vertical-scrollbar: categoriesScrollBar
+      layout:
+        type: verticalBox
+        spacing: 2

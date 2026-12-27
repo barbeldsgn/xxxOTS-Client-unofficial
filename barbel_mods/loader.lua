@@ -7,7 +7,9 @@
 local MODULES_ORDER = {
   { name = 'barbel_wiki' },
   { name = 'barbel_lib' },
+  { name = 'barbel_options' },
   { name = 'barbel_minimap', replaces = 'game_minimap' },
+  { name = 'barbel_stash', replaces = 'game_stash' },
   { name = 'barbel_qol' },
   { name = 'barbel_bestiary' },
   { name = 'barbel_bosstiary' },

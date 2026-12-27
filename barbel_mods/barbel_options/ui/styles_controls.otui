@@ -1,0 +1,284 @@
+// Style kontrolek dla barbel_options (2 spacje wciecia, brak kotwic na dzieciach verticalBox)
+
+BarbelOptionsCatBlock < UIWidget
+  height: 22
+  focusable: false
+
+  UIButton
+    id: mainBtn
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 22
+    image-source: /images/ui/button-grey-up
+    image-border: 5
+    opacity: 1.0
+    $pressed:
+      image-source: /images/ui/button-grey-down
+    $checked:
+      image-source: /images/ui/button-grey-down
+
+    UIWidget
+      id: icon
+      size: 13 13
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 8
+      phantom: true
+
+    Label
+      id: title
+      anchors.left: icon.right
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 8
+      margin-right: 18
+      font: Verdana Bold-11px
+      color: #dfdfdf
+      text-align: left
+      phantom: true
+
+    UIWidget
+      id: arrow
+      size: 7 7
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-right: 6
+      image-source: /images/ui/icon-arrow7x7-down
+      phantom: true
+      visible: false
+
+  Panel
+    id: subList
+    anchors.top: mainBtn.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 2
+    height: 0
+    visible: false
+    focusable: false
+    layout:
+      type: verticalBox
+      spacing: 1
+
+BarbelOptionsSubBtn < UIButton
+  height: 20
+  image-source: /images/ui/button-grey-up
+  image-border: 4
+  opacity: 0.92
+  $hover !checked:
+    opacity: 1.0
+  $pressed:
+    image-source: /images/ui/button-grey-down
+  $checked:
+    image-source: /images/ui/button-grey-down
+    opacity: 1.0
+
+  Label
+    id: title
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 14
+    margin-right: 16
+    font: verdana-11px-antialised
+    color: #c0c0c0
+    text-align: left
+    phantom: true
+
+  UIWidget
+    id: arrow
+    size: 7 7
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 5
+    image-source: /images/ui/icon-arrow7x7-right
+    phantom: true
+    visible: false
+
+BarbelOptionsCard < UIWidget
+  image-source: /images/ui/window_new
+  image-border: 4
+  image-border-top: 18
+  padding-top: 22
+  padding-left: 8
+  padding-right: 8
+  padding-bottom: 8
+  focusable: false
+
+  Label
+    id: cardTitle
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: -19
+    font: Verdana Bold-11px
+    color: #dfdfdf
+    text-auto-resize: true
+    phantom: true
+
+  Panel
+    id: cardBody
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    focusable: false
+    layout:
+      type: verticalBox
+      spacing: 4
+
+BarbelOptRowCheck < Panel
+  height: 20
+  focusable: false
+  $disabled:
+    opacity: 0.55
+
+  UIWidget
+    id: helpIcon
+    image-source: /images/icons/show_gui_help_grey
+    size: 12 12
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 2
+    visible: false
+
+  QtCheckBox
+    id: checkBox
+    height: 16
+    anchors.left: parent.left
+    anchors.right: helpIcon.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 2
+    margin-right: 6
+    text-offset: 18 -1
+    color: #dfdfdf
+
+BarbelOptSubHeader < Panel
+  height: 16
+  focusable: false
+
+  Label
+    id: title
+    anchors.left: parent.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 2
+    font: verdana-11px-antialised
+    color: #909090
+    text-auto-resize: true
+    phantom: true
+
+  UIWidget
+    id: line
+    height: 1
+    background-color: #3c3c3c
+    anchors.left: title.right
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 6
+    margin-right: 4
+    phantom: true
+
+BarbelOptRowCombo < Panel
+  height: 24
+  focusable: false
+  $disabled:
+    opacity: 0.55
+
+  UIWidget
+    id: helpIcon
+    image-source: /images/icons/show_gui_help_grey
+    size: 12 12
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 2
+    visible: false
+
+  QtComboBox
+    id: comboBox
+    width: 190
+    anchors.right: helpIcon.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 6
+    mouse-scroll: false
+
+  Label
+    id: label
+    anchors.left: parent.left
+    anchors.right: comboBox.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 2
+    margin-right: 8
+    color: #dfdfdf
+    text-align: left
+
+BarbelOptRowSlider < Panel
+  height: 22
+  focusable: false
+  $disabled:
+    opacity: 0.55
+
+  UIWidget
+    id: helpIcon
+    image-source: /images/icons/show_gui_help_grey
+    size: 12 12
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 2
+    visible: false
+
+  HorizontalQtScrollBar
+    id: valueBar
+    width: 180
+    step: 1
+    anchors.right: helpIcon.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 6
+
+  Label
+    id: label
+    anchors.left: parent.left
+    anchors.right: valueBar.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 2
+    margin-right: 8
+    color: #dfdfdf
+    text-align: left
+
+BarbelOptRowButton < Panel
+  height: 24
+  focusable: false
+  $disabled:
+    opacity: 0.55
+
+  QtButton
+    id: actionBtn
+    width: 150
+    height: 20
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 2
+
+  Label
+    id: label
+    anchors.left: parent.left
+    anchors.right: actionBtn.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 2
+    margin-right: 8
+    color: #dfdfdf
+    text-align: left
+
+BarbelOptRowInfo < Panel
+  height: 18
+  focusable: false
+
+  Label
+    id: infoLabel
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 2
+    margin-right: 2
+    font: verdana-11px-antialised
+    color: #909090
+    text-wrap: true
+    text-auto-resize: true

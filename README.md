@@ -43,6 +43,8 @@ OTClient &nbsp;·&nbsp; Automatyczne aktualizacje przez Launcher
 <a id="co-dziala"></a>
 ## ✨ Co już działa
 
+- **⚙️ Przebudowane okno Options (`barbel_options`)** — czytelny interfejs w kartach (100% EN) z transakcyjnym **Apply / Ok / Cancel**, ochroną hotkeyów i actionbarów, cross-platformowym *Open Folder* dla screenshotów (macOS/Windows), suwakami dźwięku 0–100% z podglądem na żywo oraz odświeżonymi sekcjami *Action Bars* i *General Hotkeys*.
+- **📦 Rozbudowane okno Supply Stash (`barbel_stash`)** — dokowane panele *Categories* i *Filters* (12 trybów sortowania, dwuuchwytowy suwak ceny), wycena Market/NPC i wagi z `BarbelWiki`, znaczniki (*Pinned*, *Delivery*, *Imbuement*, *NPC*) w Stashu i plecakach oraz szybki modal wypłaty.
 - **🗺️ Rozsuwana minimapa i system 35 znaczników (`barbel_minimap`)** — powiększana, dokowana minimapa z nazwami stref, ścieżką auto-walka i pinezką celu, 35 ikonami znaczników (kolory, ramki, animacje, podgląd na żywo), szybkim menu PPM, stawianiem znacznika na polu oraz globalnym zapisem.
 - **📖 Ulepszony Bestiary Tracker (`barbel_bestiary`)** — wbudowana wyszukiwarka, licznik na pasku, klikalne wpisy oraz automatyczne sortowanie.
 - **👑 Bosstiary Tracker i Boss Cooldowns (`barbel_bosstiary`)** — wyszukiwarka i sortowanie w trackerze, opcja **Show no CD on top**, ukrywanie bossów pod PPM, przywracanie ukrytych oraz klikalna ikona zegara na kartach w oknie Bosstiary.

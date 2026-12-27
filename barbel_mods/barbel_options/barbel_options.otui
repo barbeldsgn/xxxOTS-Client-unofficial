@@ -1,0 +1,146 @@
+// Glowne okno barbel_options (100% EN, pelna wysokosc lewego panelu, auto-scrollbar po prawej)
+
+MainWindow
+  id: barbelOptionsWindow
+  size: 740 546
+  anchors.centerIn: parent
+  visible: false
+  draggable: true
+  image-source: /images/ui/window_new
+  image-border: 4
+  image-border-top: 16
+  image-border-bottom: 4
+  &minimizedHeight: 17
+
+  Label
+    id: windowTitle
+    text: Options
+    font: verdana-11px-antialised
+    margin-top: -35
+    text-align: top
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    opacity: 0.6
+    phantom: true
+
+  HorizontalSeparator
+    id: footerSep
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 2
+    margin-bottom: 26
+
+  UIWidget
+    id: sidebarFrame
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.bottom: footerSep.top
+    width: 146
+    margin-left: 1
+    margin-top: -10
+    margin-bottom: 8
+    image-border: 3
+    image-source: /images/ui/2pixel_up_frame_borderimage_dark
+    padding: 5
+
+    VerticalQtScrollBar
+      id: sidebarScrollBar
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      width: 0
+      step: 20
+      pixels-scroll: true
+      visible: false
+
+    ScrollablePanel
+      id: sidebarList
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      clipping: true
+      vertical-scrollbar: sidebarScrollBar
+      layout:
+        type: verticalBox
+        spacing: 4
+
+  UIWidget
+    id: contentHost
+    anchors.top: sidebarFrame.top
+    anchors.left: sidebarFrame.right
+    anchors.right: parent.right
+    anchors.bottom: footerSep.top
+    margin-left: 8
+    margin-bottom: 8
+    image-border: 3
+    image-source: /images/ui/2pixel_up_frame_borderimage_dark
+    padding: 8
+
+    VerticalQtScrollBar
+      id: contentScrollBar
+      anchors.top: parent.top
+      anchors.bottom: parent.bottom
+      anchors.right: parent.right
+      step: 24
+      pixels-scroll: true
+      visible: false
+
+    ScrollablePanel
+      id: cardsScrollArea
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      clipping: true
+      vertical-scrollbar: contentScrollBar
+      layout:
+        type: verticalBox
+        spacing: 8
+
+    Panel
+      id: customPanelHost
+      anchors.fill: parent
+      visible: false
+      clipping: true
+
+  Label
+    id: statusLabel
+    anchors.left: parent.left
+    anchors.bottom: parent.bottom
+    margin-left: 4
+    margin-bottom: -1
+    font: verdana-11px-antialised
+    color: #909090
+    text-auto-resize: true
+
+  QtButton
+    id: cancelButton
+    text: Cancel
+    size: 56 20
+    color: #c0c0c0ff
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    margin-bottom: -4
+
+  QtButton
+    id: applyButton
+    text: Apply
+    size: 56 20
+    color: #c0c0c0ff
+    anchors.right: cancelButton.left
+    anchors.bottom: parent.bottom
+    margin-right: 6
+    margin-bottom: -4
+
+  QtButton
+    id: okButton
+    text: Ok
+    size: 56 20
+    color: #c0c0c0ff
+    anchors.right: applyButton.left
+    anchors.bottom: parent.bottom
+    margin-right: 6
+    margin-bottom: -4

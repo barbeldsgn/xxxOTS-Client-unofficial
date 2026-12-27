@@ -4,9 +4,8 @@
 
 local M = {}
 
-local BULLET_UTF8 = ' \226\128\162 ' -- ' • '
-local BULLET_ASCII = ' * '
-local utf8TitleSupported = true
+-- Win32 SetWindowTextA uzywa strony kodowej ANSI (nie UTF-8), wiec uzywamy czystego ASCII
+local SEPARATOR = ' - '
 local playerConnected = false
 local refreshEvent = nil
 
@@ -97,24 +96,16 @@ local function updateWindowTitle()
   local vocShort = getVocationShort(player:getVocation())
   local suffix = (level > 0) and (tostring(level) .. vocShort) or vocShort
 
-  local function buildTitle(sep)
-    if charName ~= '' and suffix ~= '' then
-      return serverName .. sep .. charName .. ' ' .. suffix
-    elseif charName ~= '' then
-      return serverName .. sep .. charName
-    end
-    return serverName
+  local title
+  if charName ~= '' and suffix ~= '' then
+    title = serverName .. SEPARATOR .. charName .. ' ' .. suffix
+  elseif charName ~= '' then
+    title = serverName .. SEPARATOR .. charName
+  else
+    title = serverName
   end
 
-  if utf8TitleSupported then
-    local ok = pcall(g_window.setTitle, buildTitle(BULLET_UTF8))
-    if ok then
-      return
-    end
-    utf8TitleSupported = false
-  end
-
-  pcall(g_window.setTitle, buildTitle(BULLET_ASCII))
+  pcall(g_window.setTitle, title)
 end
 
 local function onPlayerStatChange()

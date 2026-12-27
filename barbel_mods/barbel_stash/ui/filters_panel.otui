@@ -1,0 +1,393 @@
+BarbelStashComboPopupScrollMenuButton < ComboBoxPopupScrollMenuButton
+  background-color: #1a1a1a
+  color: #dfdfdf
+  height: 20
+  padding-left: 6
+  padding-right: 6
+
+  $hover:
+    background-color: #2e2e2e
+    color: #ffffff
+
+BarbelStashComboPopupScrollMenu < ComboBoxPopupScrollMenu
+  background-color: #161616
+  border-width: 1
+  border-color: #424242
+  padding: 2
+
+BarbelStashSegmentBtn < UICheckBox
+  height: 22
+  font: Verdana Bold-11px
+  text-align: center
+  color: #b8b8b8
+  background-color: #1a1a1a
+  border-width: 1
+  border-color: #3c3c3c
+  change-cursor-image: true
+  cursor: pointer
+
+  $hover !checked:
+    background-color: #242424
+    color: #dfdfdf
+
+  $checked:
+    background-color: #2e2e2e
+    border-color: #c8a656
+    color: #f4f4f4
+
+BarbelStashPriceEdit < TextQtEdit
+  height: 20
+  font: verdana-11px-antialised
+  text-align: left
+  padding-left: 4
+  padding-right: 4
+  placeholder-color: #707070
+
+BarbelStashSliderThumb < UIWidget
+  size: 10 14
+  background-color: #9e9e9e
+  border-width: 1
+  border-color: #101010
+  change-cursor-image: true
+  cursor: pointer
+
+  $hover:
+    background-color: #d8d8d8
+    border-color: #c8a656
+
+BarbelStashFiltersWindow < Window
+  id: barbelStashFiltersWindow
+  !text: tr('Filters')
+  size: 204 608
+  draggable: false
+  @onEscape: modules.barbel_stash.onStashEscape()
+
+  Panel
+    id: actionsFooter
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 50
+
+    QtButton
+      id: saveFiltersBtn
+      anchors.top: parent.top
+      anchors.left: parent.left
+      anchors.right: parent.right
+      height: 22
+      !text: tr('Save Filters')
+
+    QtButton
+      id: clearFiltersBtn
+      anchors.top: saveFiltersBtn.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 5
+      height: 22
+      !text: tr('Clear Filters')
+
+  Panel
+    id: filtersContent
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: actionsFooter.top
+    margin-top: -4
+    margin-bottom: 6
+
+    Label
+      id: traderLabel
+      anchors.top: parent.top
+      anchors.left: parent.left
+      font: Verdana Bold-11px
+      color: #dfdfdf
+      !text: tr('Trader:')
+      text-auto-resize: true
+
+    QtComboBox
+      id: traderCombo
+      anchors.top: traderLabel.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 3
+      height: 22
+      mouse-scroll: false
+      menu-scroll: true
+      menu-height: 280
+      menu-scroll-step: 20
+
+    Label
+      id: sortLabel
+      anchors.top: traderCombo.bottom
+      anchors.left: parent.left
+      margin-top: 8
+      font: Verdana Bold-11px
+      color: #dfdfdf
+      !text: tr('Sort By:')
+      text-auto-resize: true
+
+    QtComboBox
+      id: sortCombo
+      anchors.top: sortLabel.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 3
+      height: 22
+      mouse-scroll: false
+      menu-scroll: true
+      menu-height: 260
+      menu-scroll-step: 20
+
+    HorizontalSeparator
+      id: sepTop
+      anchors.top: sortCombo.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 9
+
+    Label
+      id: priceLabel
+      anchors.top: sepTop.bottom
+      anchors.left: parent.left
+      margin-top: 7
+      font: Verdana Bold-11px
+      color: #dfdfdf
+      !text: tr('Price:')
+      text-auto-resize: true
+
+    Panel
+      id: priceToggleRow
+      anchors.top: priceLabel.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 3
+      height: 22
+
+      BarbelStashSegmentBtn
+        id: priceMarketBtn
+        anchors.top: parent.top
+        anchors.left: parent.left
+        width: 84
+        !text: tr('Market')
+
+      BarbelStashSegmentBtn
+        id: priceNpcBtn
+        anchors.top: parent.top
+        anchors.left: priceMarketBtn.right
+        anchors.right: parent.right
+        margin-left: 4
+        !text: tr('NPC')
+
+    Label
+      id: valueLabel
+      anchors.top: priceToggleRow.bottom
+      anchors.left: parent.left
+      margin-top: 7
+      font: Verdana Bold-11px
+      color: #dfdfdf
+      !text: tr('Value:')
+      text-auto-resize: true
+
+    Panel
+      id: valueToggleRow
+      anchors.top: valueLabel.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 3
+      height: 22
+
+      BarbelStashSegmentBtn
+        id: valueTotalBtn
+        anchors.top: parent.top
+        anchors.left: parent.left
+        width: 84
+        !text: tr('Total')
+
+      BarbelStashSegmentBtn
+        id: valueSingleBtn
+        anchors.top: parent.top
+        anchors.left: valueTotalBtn.right
+        anchors.right: parent.right
+        margin-left: 4
+        !text: tr('Single')
+
+    Panel
+      id: minMaxLabelsRow
+      anchors.top: valueToggleRow.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 8
+      height: 14
+
+      Label
+        id: minLabel
+        anchors.top: parent.top
+        anchors.left: parent.left
+        font: verdana-11px-antialised
+        color: #dfdfdf
+        !text: tr('Min:')
+        text-auto-resize: true
+
+      Label
+        id: maxLabel
+        anchors.top: parent.top
+        anchors.left: parent.horizontalCenter
+        margin-left: 4
+        font: verdana-11px-antialised
+        color: #dfdfdf
+        !text: tr('Max:')
+        text-auto-resize: true
+
+    Panel
+      id: minMaxEditsRow
+      anchors.top: minMaxLabelsRow.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 2
+      height: 20
+
+      BarbelStashPriceEdit
+        id: minPriceEdit
+        anchors.top: parent.top
+        anchors.left: parent.left
+        width: 62
+        !placeholder: tr('0')
+
+      Label
+        id: minGpLabel
+        anchors.left: minPriceEdit.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 2
+        font: verdana-11px-antialised
+        color: #b8b8b8
+        !text: tr('gp')
+        text-auto-resize: true
+
+      BarbelStashPriceEdit
+        id: maxPriceEdit
+        anchors.top: parent.top
+        anchors.left: parent.horizontalCenter
+        margin-left: 4
+        width: 62
+        !placeholder: tr('No limit')
+
+      Label
+        id: maxGpLabel
+        anchors.left: maxPriceEdit.right
+        anchors.verticalCenter: parent.verticalCenter
+        margin-left: 2
+        font: verdana-11px-antialised
+        color: #b8b8b8
+        !text: tr('gp')
+        text-auto-resize: true
+
+    Panel
+      id: sliderContainer
+      anchors.top: minMaxEditsRow.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 6
+      height: 30
+
+      Panel
+        id: sliderTrack
+        anchors.top: parent.top
+        anchors.left: parent.left
+        anchors.right: parent.right
+        height: 16
+
+        UIWidget
+          id: trackBg
+          anchors.left: parent.left
+          anchors.right: parent.right
+          anchors.verticalCenter: parent.verticalCenter
+          height: 4
+          background-color: #121212
+          border-width: 1
+          border-color: #3c3c3c
+          phantom: true
+
+        UIWidget
+          id: sliderFill
+          anchors.left: parent.left
+          anchors.verticalCenter: parent.verticalCenter
+          height: 4
+          width: 0
+          background-color: #c8a656
+          phantom: true
+
+        BarbelStashSliderThumb
+          id: minThumb
+          anchors.left: parent.left
+          anchors.verticalCenter: parent.verticalCenter
+
+        BarbelStashSliderThumb
+          id: maxThumb
+          anchors.left: parent.left
+          anchors.verticalCenter: parent.verticalCenter
+
+      Label
+        id: sliderMinLabel
+        anchors.top: sliderTrack.bottom
+        anchors.left: parent.left
+        margin-top: 1
+        font: small-9px
+        color: #909090
+        !text: tr('0')
+        text-auto-resize: true
+
+      Label
+        id: sliderMaxLabel
+        anchors.top: sliderTrack.bottom
+        anchors.right: parent.right
+        margin-top: 1
+        font: small-9px
+        color: #909090
+        !text: tr('0')
+        text-auto-resize: true
+
+    HorizontalSeparator
+      id: sepMid
+      anchors.top: sliderContainer.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      margin-top: 5
+
+    Panel
+      id: checksBox
+      anchors.top: sepMid.bottom
+      anchors.left: parent.left
+      anchors.right: parent.right
+      anchors.bottom: parent.bottom
+      margin-top: 6
+      layout:
+        type: verticalBox
+        spacing: 5
+
+      QtCheckBox
+        id: hidePinnedCheck
+        !text: tr('Hide Favourites')
+
+      QtCheckBox
+        id: hideImbuementCheck
+        !text: tr('Hide Imbuement')
+
+      QtCheckBox
+        id: hideDeliveryCheck
+        !text: tr('Hide Delivery')
+
+      QtCheckBox
+        id: marketableCheck
+        !text: tr('Marketable')
+
+      QtCheckBox
+        id: stackableCheck
+        !text: tr('Stackable Only')
+
+      QtCheckBox
+        id: lootListCheck
+        !text: tr('Loot List Only')
+
+      QtCheckBox
+        id: equipableCheck
+        !text: tr('Equipable Only')
