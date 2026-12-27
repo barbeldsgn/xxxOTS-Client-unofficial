@@ -11,6 +11,7 @@ local optionDefs = nil
 local registry = nil
 local valueReader = nil
 local valueWriter = nil
+local colorPicker = nil
 local rowRegistry = {}
 local cardEntries = {}
 local hostedExternalPanel = nil
@@ -124,8 +125,21 @@ local function updateRowDependencies()
     local opt = entry.opt
     local row = entry.row
     if row and not row:isDestroyed() then
-      if opt.dependsOn then
+      if opt.forceCheckedWhen then
+        local depVal = getVal(opt.forceCheckedWhen.key)
+        local forced = (depVal == opt.forceCheckedWhen.equals)
+        row:setEnabled(not forced)
+        if entry.control and not entry.control:isDestroyed() and opt.type == 'checkbox' then
+          local prevSync = syncing
+          syncing = true
+          entry.control:setChecked(forced or (getVal(opt) == true))
+          syncing = prevSync
+        end
+      elseif opt.dependsOn then
         local depVal = getVal(opt.dependsOn.key)
+        if opt.dependsOn.field and type(depVal) == 'table' then
+          depVal = depVal[opt.dependsOn.field]
+        end
         row:setEnabled(depVal == opt.dependsOn.equals)
       end
       if opt.visibleWhen then
@@ -152,7 +166,7 @@ function M.releaseHostedPanel()
   hostedExternalOrigParent = nil
 end
 
-function M.init(cardsArea, scrollBar, customHost, defsModule, registryModule, reader, writer)
+function M.init(cardsArea, scrollBar, customHost, defsModule, registryModule, reader, writer, colorPickerModule)
   cardsScrollArea = cardsArea
   contentScrollBar = scrollBar
   customPanelHost = customHost
@@ -160,6 +174,7 @@ function M.init(cardsArea, scrollBar, customHost, defsModule, registryModule, re
   registry = registryModule
   valueReader = reader
   valueWriter = writer
+  colorPicker = colorPickerModule
   rowRegistry = {}
   cardEntries = {}
 
@@ -170,11 +185,14 @@ function M.init(cardsArea, scrollBar, customHost, defsModule, registryModule, re
   end
 end
 
-function M.renderSubcategory(sub, nativePanels)
+function M.renderTarget(target, nativePanels)
   if not cardsScrollArea or cardsScrollArea:isDestroyed() then
     return
   end
 
+  if colorPicker then
+    colorPicker.close()
+  end
   M.releaseHostedPanel()
   cardsScrollArea:destroyChildren()
   if customPanelHost and not customPanelHost:isDestroyed() then
@@ -184,11 +202,11 @@ function M.renderSubcategory(sub, nativePanels)
   rowRegistry = {}
   cardEntries = {}
 
-  if not sub then return end
+  if not target then return end
 
-  local extPanel = sub.externalPanel
-  if not extPanel and sub.nativePanelKey and nativePanels then
-    extPanel = nativePanels[sub.nativePanelKey]
+  local extPanel = target.externalPanel
+  if not extPanel and target.nativePanelKey and nativePanels then
+    extPanel = nativePanels[target.nativePanelKey]
   end
 
   if extPanel and not extPanel:isDestroyed() and customPanelHost then
@@ -208,22 +226,22 @@ function M.renderSubcategory(sub, nativePanels)
     end)
     customPanelHost:setVisible(true)
     customPanelHost:show()
-    if type(sub.onShow) == 'function' then
-      pcall(sub.onShow)
+    if type(target.onShow) == 'function' then
+      pcall(target.onShow)
     end
     return
   end
 
-  if type(sub.customBuilder) == 'function' and customPanelHost then
+  if type(target.customBuilder) == 'function' and customPanelHost then
     cardsScrollArea:hide()
     if contentScrollBar and not contentScrollBar:isDestroyed() then
       contentScrollBar:setVisible(false)
     end
     customPanelHost:setVisible(true)
     customPanelHost:show()
-    local ok, err = xpcall(function() sub.customBuilder(customPanelHost) end, debug.traceback)
+    local ok, err = xpcall(function() target.customBuilder(customPanelHost) end, debug.traceback)
     if not ok then
-      g_logger.error('[BarbelOptions] Blad customBuilder dla ' .. tostring(sub.id) .. ':\n' .. tostring(err))
+      g_logger.error('[BarbelOptions] Blad customBuilder dla ' .. tostring(target.id) .. ':\n' .. tostring(err))
     end
     return
   end
@@ -235,9 +253,10 @@ function M.renderSubcategory(sub, nativePanels)
     setSyncing = function(v) syncing = v end,
     rowRegistry = rowRegistry,
     updateDependencies = updateRowDependencies,
+    colorPicker = colorPicker,
   }
 
-  local groups = registry.getSortedGroups(sub)
+  local groups = registry.getSortedGroups(target)
   for g = 1, #groups do
     local grp = groups[g]
     local opts = registry.getSortedOptions(grp)
@@ -267,13 +286,15 @@ function M.renderSubcategory(sub, nativePanels)
   scheduleScrollUpdate()
 end
 
+M.renderSubcategory = M.renderTarget
+
 function M.refreshValues()
   syncing = true
   for _, entry in pairs(rowRegistry) do
     local opt = entry.opt
     local ctrl = entry.control
+    local cur = getVal(opt)
     if ctrl and not ctrl:isDestroyed() then
-      local cur = getVal(opt)
       if opt.type == 'checkbox' then
         ctrl:setChecked(cur == true)
       elseif opt.type == 'combobox' and cur ~= nil then
@@ -284,7 +305,22 @@ function M.refreshValues()
           local txt = type(opt.format) == 'function' and opt.format(cur) or string.format('%s: %d', opt.label or opt.id, cur)
           entry.label:setText(txt)
         end
+      elseif opt.type == 'color' and colorPicker then
+        colorPicker.applySwatch(ctrl, cur)
+      elseif opt.type == 'color_toggle' then
+        local isEn = type(cur) == 'table' and (cur.enabled == true) or false
+        local hex = type(cur) == 'table' and cur.color or '#FFFFFF'
+        ctrl:setChecked(isEn)
+        if entry.swatch and not entry.swatch:isDestroyed() then
+          if colorPicker then
+            colorPicker.applySwatch(entry.swatch, hex)
+          end
+          entry.swatch:setEnabled(isEn)
+        end
       end
+    end
+    if opt.type == 'custom' and type(opt.refresh) == 'function' then
+      pcall(opt.refresh, entry.row, cur)
     end
   end
   syncing = false
@@ -292,6 +328,9 @@ function M.refreshValues()
 end
 
 function M.terminate()
+  if colorPicker then
+    colorPicker.close()
+  end
   if scrollCheckEvent then
     removeEvent(scrollCheckEvent)
     scrollCheckEvent = nil
@@ -311,6 +350,7 @@ function M.terminate()
   registry = nil
   valueReader = nil
   valueWriter = nil
+  colorPicker = nil
   rowRegistry = {}
   cardEntries = {}
 end

@@ -140,11 +140,6 @@ return {
     label = 'Show customisable status bars',
     tooltip = 'Shows health/mana circles and stats bar on the game window.',
   },
-  showStatusBars = {
-    type = 'checkbox',
-    label = 'Show side panel status bars',
-    tooltip = 'Shows health and mana bars in the side panel.',
-  },
   showPing = {
     type = 'checkbox',
     label = 'Show connection ping',

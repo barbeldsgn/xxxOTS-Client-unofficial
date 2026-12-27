@@ -6,6 +6,39 @@
 
 ---
 
+## `v0.3.0` [2026-12-28]
+
+**Rozszerzenia czatu, globalna lootlista QuickLoot, globalny guard pól tekstowych oraz duży pakiet nowości QoL i Options**
+
+### ✨ Nowości
+
+* **💬 `barbel_chat` (rozszerzenia czatu):**
+  * Automatyczne otwieranie nowych wiadomości prywatnych (**PM**) w osobnej zakładce.
+  * Obsługa **Read-Only Tab** oraz wydzielone zakładki **Event Log**, **Server Log** i **Loot Log** z konfiguracją w oknie `Options`.
+* **🎒 `barbel_quickloot` (globalna lootlista):**
+  * Współdzielenie jednej listy filtrów QuickLoot (*Skipped / Accepted*) między wszystkimi kontami i postaciami.
+* **⌨️ `barbel_input` (guard pól tekstowych i menedżer `Esc`):**
+  * Globalna ochrona pól tekstowych blokująca przypadkowe chodzenie (`WASD` / strzałki) i wyzwalanie hotkeyów podczas pisania w dowolnym oknie klienta.
+  * Centralny menedżer zamykania okien klawiszem `Esc`.
+* **⚙️ Rozbudowa `barbel_qol`:**
+  * Nowe okno **Move Stackable Item** z polem szybkiego wpisywania ilości (wzór ze *Stash Withdraw*).
+  * Przywrócenie opisów ulepszonych czarów w **Wheel of Destiny** (`wheel_spell_desc_fix`).
+  * Opcje ukrycia paska statusów oraz pasków HP/Many przy panelu ekwipunku (`inventory_bars_options`).
+  * Poprawka przesuniętych ikon imbuingu w oknie **Imbuing Shrine** (`imbuing_icons_fix`).
+  * Domyślne ustawienia analyserów (*Skills / Loot / XP*): wyłączone wykresy (*Graph / Gauge*) oraz domyślnie włączony **Raw XP** (`analyser_defaults`).
+* **🛠️ Rozbudowa `barbel_options` i `barbel_lib`:**
+  * Nowa karta **Special Conditions** w `Interface -> HUD` (integracja z `ConditionsHUD`).
+  * Nowy komponent wyboru koloru (`color_picker`), rozbudowa `screenshot_manager`, `actionbars_section`, `draft_manager`, `registry` oraz spójności UI.
+  * Wspólny resolver cen przedmiotów (`item_price_resolver.lua` z cache O(1): Cyclopedia Custom, Market, NPC Lolek / God Narox).
+
+### 🔧 Zmieniono i poprawiono
+
+* **`barbel_stash` i `barbel_minimap`:** poprawki w `withdraw_modal`, `badges`, `container_badges` i `minimap_interactions` oraz integracja z `barbel_input` i `barbel_options`.
+* **`barbel_qol` i `barbel_lib`:** dopracowanie `pvp_hide_long`, `tooltip_fix` oraz `tracker_helper`.
+* **`loader.lua` i `barbel_lib`:** dodano `barbel_input`, `barbel_chat` i `barbel_quickloot` do kolejności ładowania i `BarbelLib.reloadAll()`.
+
+---
+
 ## `v0.2.0` [2026-12-27]
 
 **Przebudowane okna Options i Supply Stash oraz poprawki QoL**

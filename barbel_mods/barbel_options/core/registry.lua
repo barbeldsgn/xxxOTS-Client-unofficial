@@ -46,6 +46,11 @@ function M.registerCategory(def)
     existing.icon = def.icon ~= nil and def.icon or existing.icon
     existing.order = def.order ~= nil and def.order or existing.order
     existing.pinnedBottom = def.pinnedBottom ~= nil and def.pinnedBottom or existing.pinnedBottom
+    existing.selectable = def.selectable ~= nil and (def.selectable == true) or existing.selectable
+    existing.customBuilder = def.customBuilder ~= nil and def.customBuilder or existing.customBuilder
+    existing.externalPanel = def.externalPanel ~= nil and def.externalPanel or existing.externalPanel
+    existing.nativePanelKey = def.nativePanelKey ~= nil and def.nativePanelKey or existing.nativePanelKey
+    existing.onShow = def.onShow ~= nil and def.onShow or existing.onShow
     existing.owner = def.owner or existing.owner
     notifyChanged()
     return existing
@@ -58,6 +63,12 @@ function M.registerCategory(def)
     icon = def.icon or '/images/icons/icon_misc',
     order = tonumber(def.order) or 50,
     pinnedBottom = def.pinnedBottom == true,
+    selectable = def.selectable == true,
+    customBuilder = def.customBuilder,
+    externalPanel = def.externalPanel,
+    nativePanelKey = def.nativePanelKey,
+    onShow = def.onShow,
+    groups = {},
     subcategories = {},
   }
   categories[#categories + 1] = cat
@@ -109,8 +120,8 @@ function M.registerGroup(def)
   if type(def) ~= 'table' or type(def.id) ~= 'string' or def.id == '' then
     return nil, 'invalid group id'
   end
-  local sub = subcategoriesById[def.targetId]
-  if not sub then
+  local target = subcategoriesById[def.targetId] or categoriesById[def.targetId]
+  if not target then
     return nil, 'unknown targetId: ' .. tostring(def.targetId)
   end
 
@@ -124,13 +135,13 @@ function M.registerGroup(def)
 
   local grp = {
     id = def.id,
-    owner = def.owner or sub.owner,
-    targetId = sub.id,
+    owner = def.owner or target.owner,
+    targetId = target.id,
     title = def.title or def.id,
-    order = tonumber(def.order) or (#sub.groups + 1) * 10,
+    order = tonumber(def.order) or (#target.groups + 1) * 10,
     options = {},
   }
-  sub.groups[#sub.groups + 1] = grp
+  target.groups[#target.groups + 1] = grp
   groupsById[grp.id] = grp
   notifyChanged()
   return grp
@@ -166,6 +177,29 @@ function M.registerOption(def)
   return opt
 end
 
+local function purgeGroupsByOwner(groups, owner, removeAll)
+  if type(groups) ~= 'table' then return end
+  for g = #groups, 1, -1 do
+    local grp = groups[g]
+    if removeAll or grp.owner == owner then
+      for o = 1, #grp.options do
+        optionsById[grp.options[o].id] = nil
+      end
+      groupsById[grp.id] = nil
+      if not removeAll then
+        table.remove(groups, g)
+      end
+    else
+      for o = #grp.options, 1, -1 do
+        if grp.options[o].owner == owner then
+          optionsById[grp.options[o].id] = nil
+          table.remove(grp.options, o)
+        end
+      end
+    end
+  end
+end
+
 function M.unregisterOwner(owner)
   if type(owner) ~= 'string' or owner == '' then
     return
@@ -174,56 +208,46 @@ function M.unregisterOwner(owner)
   for i = #categories, 1, -1 do
     local cat = categories[i]
     if cat.owner == owner then
+      purgeGroupsByOwner(cat.groups, owner, true)
       for s = 1, #cat.subcategories do
         local sub = cat.subcategories[s]
-        for g = 1, #sub.groups do
-          local grp = sub.groups[g]
-          for o = 1, #grp.options do
-            optionsById[grp.options[o].id] = nil
-          end
-          groupsById[grp.id] = nil
-        end
+        purgeGroupsByOwner(sub.groups, owner, true)
         subcategoriesById[sub.id] = nil
       end
       categoriesById[cat.id] = nil
       table.remove(categories, i)
     else
+      purgeGroupsByOwner(cat.groups, owner, false)
       for s = #cat.subcategories, 1, -1 do
         local sub = cat.subcategories[s]
         if sub.owner == owner then
-          for g = 1, #sub.groups do
-            local grp = sub.groups[g]
-            for o = 1, #grp.options do
-              optionsById[grp.options[o].id] = nil
-            end
-            groupsById[grp.id] = nil
-          end
+          purgeGroupsByOwner(sub.groups, owner, true)
           subcategoriesById[sub.id] = nil
           table.remove(cat.subcategories, s)
         else
-          for g = #sub.groups, 1, -1 do
-            local grp = sub.groups[g]
-            if grp.owner == owner then
-              for o = 1, #grp.options do
-                optionsById[grp.options[o].id] = nil
-              end
-              groupsById[grp.id] = nil
-              table.remove(sub.groups, g)
-            else
-              for o = #grp.options, 1, -1 do
-                if grp.options[o].owner == owner then
-                  optionsById[grp.options[o].id] = nil
-                  table.remove(grp.options, o)
-                end
-              end
-            end
-          end
+          purgeGroupsByOwner(sub.groups, owner, false)
         end
       end
     end
   end
 
   notifyChanged()
+end
+
+function M.categoryHasContent(cat)
+  if type(cat) ~= 'table' then
+    return false
+  end
+  if cat.selectable then
+    return true
+  end
+  if type(cat.groups) == 'table' and #cat.groups > 0 then
+    return true
+  end
+  if cat.externalPanel ~= nil or cat.nativePanelKey ~= nil or type(cat.customBuilder) == 'function' then
+    return true
+  end
+  return false
 end
 
 function M.getSortedCategories()

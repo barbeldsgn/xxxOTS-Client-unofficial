@@ -1,0 +1,139 @@
+// Style i popup Color Picker dla barbel_options (2 spacje wciecia)
+
+BarbelColorSwatch < UIButton
+  size: 28 16
+  border-width: 1
+  border-color: #606060
+  background-color: #ffffff
+  change-cursor-image: true
+  cursor: pointer
+  $hover !disabled:
+    border-color: #ffffff
+  $pressed !disabled:
+    border-color: #FDD700
+  $disabled:
+    opacity: 0.45
+    change-cursor-image: false
+
+BarbelColorPresetCell < UIButton
+  size: 22 18
+  border-width: 1
+  border-color: #2c2c2c
+  background-color: #ffffff
+  change-cursor-image: true
+  cursor: pointer
+  $hover:
+    border-color: #ffffff
+  $checked:
+    border-color: #FDD700
+
+BarbelColorPickerPopup < MainWindow
+  id: barbelColorPickerPopup
+  size: 224 178
+  visible: false
+  draggable: true
+  image-source: /images/ui/window_new
+  image-border: 4
+  image-border-top: 18
+  padding-top: 24
+  padding-left: 10
+  padding-right: 10
+  padding-bottom: 10
+
+  Label
+    id: popupTitle
+    text: Pick Color
+    anchors.top: parent.top
+    anchors.horizontalCenter: parent.horizontalCenter
+    margin-top: -21
+    font: Verdana Bold-11px
+    color: #dfdfdf
+    text-auto-resize: true
+    phantom: true
+
+  Panel
+    id: presetGrid
+    anchors.top: parent.top
+    anchors.left: parent.left
+    anchors.right: parent.right
+    height: 62
+    focusable: false
+    layout:
+      type: grid
+      cell-size: 22 18
+      cell-spacing: 3
+      flow: true
+
+  Panel
+    id: hexRow
+    anchors.top: presetGrid.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 8
+    height: 22
+    focusable: false
+
+    Label
+      id: hexLabel
+      text: HEX:
+      anchors.left: parent.left
+      anchors.verticalCenter: parent.verticalCenter
+      width: 32
+      font: verdana-11px-antialised
+      color: #c0c0c0
+      phantom: true
+
+    TextQtEdit
+      id: hexInput
+      anchors.left: hexLabel.right
+      anchors.verticalCenter: parent.verticalCenter
+      margin-left: 4
+      width: 90
+      height: 22
+      max-length: 7
+      placeholder: #RRGGBB
+
+    UIWidget
+      id: previewBox
+      size: 32 20
+      anchors.right: parent.right
+      anchors.verticalCenter: parent.verticalCenter
+      border-width: 1
+      border-color: #606060
+      background-color: #ffffff
+      phantom: true
+
+  Label
+    id: errorLabel
+    anchors.top: hexRow.bottom
+    anchors.left: parent.left
+    anchors.right: parent.right
+    margin-top: 4
+    height: 14
+    font: verdana-11px-antialised
+    color: #f75f5f
+    text-align: left
+    phantom: true
+
+  HorizontalSeparator
+    id: footerSep
+    anchors.left: parent.left
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+    height: 2
+    margin-bottom: 26
+
+  QtButton
+    id: cancelButton
+    text: Cancel
+    size: 56 20
+    anchors.right: parent.right
+    anchors.bottom: parent.bottom
+
+  QtButton
+    id: useButton
+    text: Use
+    size: 56 20
+    anchors.right: cancelButton.left
+    anchors.bottom: parent.bottom
+    margin-right: 6

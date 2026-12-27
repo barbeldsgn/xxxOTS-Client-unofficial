@@ -5,12 +5,51 @@ local M = {}
 
 local optionDefs = nil
 local soundSection = nil
+local registryRef = nil
 local baseline = {}
 local pending = {}
+local pendingOpts = {}
 local onChangeCallback = nil
 local hasAudioPreview = false
 
+local function cloneValue(val)
+  if type(val) ~= 'table' then
+    return val
+  end
+  local copy = {}
+  for k, v in pairs(val) do
+    copy[k] = v
+  end
+  return copy
+end
+
+local function valuesEqual(a, b)
+  if a == b then
+    return true
+  end
+  if type(a) ~= 'table' or type(b) ~= 'table' then
+    return false
+  end
+  for k, v in pairs(a) do
+    if b[k] ~= v then
+      return false
+    end
+  end
+  for k, v in pairs(b) do
+    if a[k] ~= v then
+      return false
+    end
+  end
+  return true
+end
+
 local function readLive(opt)
+  if type(opt) == 'string' and registryRef and type(registryRef.getOption) == 'function' then
+    local regOpt = registryRef.getOption(opt)
+    if regOpt then
+      opt = regOpt
+    end
+  end
   if type(opt) == 'table' then
     if type(opt.get) == 'function' then
       return opt.get()
@@ -45,18 +84,21 @@ local function notifyChange()
   end
 end
 
-function M.init(defsModule, soundMod, onChange)
+function M.init(defsModule, soundMod, onChange, registryModule)
   optionDefs = defsModule
   soundSection = soundMod
   onChangeCallback = onChange
+  registryRef = registryModule
   baseline = {}
   pending = {}
+  pendingOpts = {}
   hasAudioPreview = false
 end
 
 function M.beginSession()
   baseline = {}
   pending = {}
+  pendingOpts = {}
   hasAudioPreview = false
   if soundSection then
     soundSection.captureBaseline()
@@ -67,12 +109,12 @@ end
 function M.getValue(opt)
   local key = type(opt) == 'table' and opt.id or opt
   if pending[key] ~= nil then
-    return pending[key]
+    return cloneValue(pending[key])
   end
   if baseline[key] == nil then
-    baseline[key] = readLive(opt)
+    baseline[key] = cloneValue(readLive(opt))
   end
-  return baseline[key]
+  return cloneValue(baseline[key])
 end
 
 function M.setDraft(opt, value)
@@ -83,13 +125,17 @@ function M.setDraft(opt, value)
   end
 
   if baseline[key] == nil then
-    baseline[key] = readLive(opt)
+    baseline[key] = cloneValue(readLive(opt))
   end
 
-  if value == baseline[key] then
+  if valuesEqual(value, baseline[key]) then
     pending[key] = nil
+    pendingOpts[key] = nil
   else
-    pending[key] = value
+    pending[key] = cloneValue(value)
+    if type(opt) == 'table' then
+      pendingOpts[key] = opt
+    end
   end
 
   -- Wzajemne wykluczanie (np. nativeCursor <-> showAnimatedCursor)
@@ -136,9 +182,9 @@ function M.apply(registry)
   local applied = {}
 
   local function applyKey(key, val)
-    local opt = registry and registry.getOption and registry.getOption(key) or (optionDefs and optionDefs.get(key)) or key
-    writeLive(opt, val)
-    baseline[key] = val
+    local opt = pendingOpts[key] or (registry and registry.getOption and registry.getOption(key)) or (optionDefs and optionDefs.get(key)) or key
+    writeLive(opt, cloneValue(val))
+    baseline[key] = cloneValue(val)
     applied[key] = true
   end
 
@@ -156,6 +202,7 @@ function M.apply(registry)
   end
 
   pending = {}
+  pendingOpts = {}
   hasAudioPreview = false
   g_settings.save()
   if soundSection then
@@ -167,6 +214,7 @@ end
 
 function M.cancel()
   pending = {}
+  pendingOpts = {}
   if hasAudioPreview and soundSection then
     soundSection.restoreBaseline()
   end
@@ -180,9 +228,11 @@ function M.terminate()
   end
   baseline = {}
   pending = {}
+  pendingOpts = {}
   hasAudioPreview = false
   optionDefs = nil
   soundSection = nil
+  registryRef = nil
   onChangeCallback = nil
 end
 

@@ -14,6 +14,7 @@ local CATEGORY_MAP = {
   ['interface'] = 'interface',
   ['graphics'] = 'graphics',
   ['sound'] = 'sound',
+  ['chat'] = 'chat',
   ['diagnostics'] = 'diagnostics',
   ['misc.'] = 'misc',
   ['misc'] = 'misc',

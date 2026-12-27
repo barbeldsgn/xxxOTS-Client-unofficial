@@ -1,0 +1,11 @@
+Module
+  name: barbel_quickloot
+  description: Globalna lista QuickLoot (Skipped/Accepted) wspoldzielona miedzy postaciami
+  author: Barbel
+  sandboxed: true
+  autoload: false
+  reloadable: true
+  dependencies: [ game_interface, game_quickloot ]
+  scripts: [ barbel_quickloot ]
+  @onLoad: init()
+  @onUnload: terminate()

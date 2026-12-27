@@ -18,6 +18,7 @@ end
 
 BarbelLib.Settings = safeLoadHelper('settings_store.lua')
 BarbelLib.TrackerHelper = safeLoadHelper('tracker_helper.lua')
+BarbelLib.ItemPrices = safeLoadHelper('item_price_resolver.lua')
 
 BarbelLib.WORLD_LONG_RAW = 'XXXOTS'
 BarbelLib.SERVER_LONG = 'XXXOTS Long'
@@ -111,7 +112,7 @@ end
 
 -- Przeladowuje na czysto wszystkie moduly barbel_* bez wylogowywania postaci
 function BarbelLib.reloadAll()
-  local order = { 'barbel_wiki', 'barbel_lib', 'barbel_options', 'barbel_minimap', 'barbel_stash', 'barbel_qol', 'barbel_bestiary', 'barbel_bosstiary' }
+  local order = { 'barbel_wiki', 'barbel_lib', 'barbel_options', 'barbel_chat', 'barbel_minimap', 'barbel_stash', 'barbel_qol', 'barbel_quickloot', 'barbel_input', 'barbel_bestiary', 'barbel_bosstiary' }
   local reloaded, loaded, failed = 0, 0, 0
 
   for i = 1, #order do
@@ -156,6 +157,9 @@ end
 function terminate()
   if BarbelLib and BarbelLib.TrackerHelper and type(BarbelLib.TrackerHelper.terminateAll) == 'function' then
     pcall(BarbelLib.TrackerHelper.terminateAll)
+  end
+  if BarbelLib and BarbelLib.ItemPrices and type(BarbelLib.ItemPrices.invalidateCache) == 'function' then
+    pcall(BarbelLib.ItemPrices.invalidateCache)
   end
   -- Zostawiamy tabele BarbelLib bezpiecznie zresetowana dopiero po unload
   if reloadBarbelMods == BarbelLib.reloadAll then

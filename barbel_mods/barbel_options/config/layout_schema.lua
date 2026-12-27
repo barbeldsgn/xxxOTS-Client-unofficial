@@ -51,19 +51,9 @@ return {
         order = 20,
         cards = {
           { id = 'hud_creatures', title = 'Creature & Player Bars', options = { '@Creatures', 'displayNames', 'displayHealth', '@Player', 'displayMana', 'displayHarmony' } },
-          { id = 'hud_status', title = 'Status Bars', options = { 'showCustomStatusBars', 'showStatusBars' } },
+          { id = 'hud_status', title = 'Status Bars', options = { 'showCustomStatusBars' } },
           { id = 'hud_map_status', title = 'Map Status Panel (Ping / FPS / Online)', options = { '@Metrics', 'showPing', 'showFps', 'xxxShowOnline', '@Appearance', 'xxxPerfHorizontal', 'xxxPerfBackground' } },
           { id = 'hud_scale', title = 'HUD & Text Scaling', options = { '@Interface', 'hudScale', '@Map & Text', 'creatureInformationScale', 'staticTextScale', 'animatedTextScale' } },
-        },
-      },
-      {
-        id = 'interface_console',
-        label = 'Console',
-        order = 30,
-        cards = {
-          { id = 'con_msgs', title = 'Console Messages', options = { '@System & Events', 'showInfoMessagesInConsole', 'showEventMessagesInConsole', 'showStatusMessagesInConsole', 'showOthersStatusMessagesInConsole', '@Private Chat', 'showPrivateMessagesInConsole' } },
-          { id = 'con_screen', title = 'On-Screen Messages', options = { 'showPrivateMessagesOnScreen', 'showLootMessagesOnScreen' } },
-          { id = 'con_format', title = 'Formatting & Scrollback', options = { '@Display', 'showTimestampsInConsole', 'showLevelsInConsole', 'showHighlightedUnderline', '@History', 'consoleMaxLines' } },
         },
       },
     },
@@ -130,6 +120,17 @@ return {
           { id = 'snd_console', title = 'Console Notifications', options = { 'soundNotificationConsoleMessages', '@Channels', 'soundNotificationsubChannelsParty', 'soundNotificationsubChannelsGuild', 'soundNotificationsubChannelsLocalChat', 'soundNotificationsubChannelsPrivateMessages', 'soundNotificationsubChannelsNPC', 'soundNotificationsubChannelsGlobal', 'soundNotificationsubChannelsTeamFinder', 'soundNotificationsubChannelsRaidAnnouncements', 'soundNotificationsubChannelsSystemAnnouncements' } },
         },
       },
+    },
+  },
+  {
+    id = 'chat',
+    label = 'Chat',
+    icon = '/images/game/npcicons/icon_chat',
+    order = 45,
+    selectable = true,
+    cards = {
+      { id = 'chat_messages', title = 'Messages & On-Screen', order = 20, options = { 'showPrivateMessagesInConsole', 'showPrivateMessagesOnScreen', 'showLootMessagesOnScreen' } },
+      { id = 'chat_format', title = 'Formatting & Scrollback', order = 30, options = { '@Display', 'showTimestampsInConsole', 'showLevelsInConsole', 'showHighlightedUnderline', '@History', 'consoleMaxLines' } },
     },
   },
   {

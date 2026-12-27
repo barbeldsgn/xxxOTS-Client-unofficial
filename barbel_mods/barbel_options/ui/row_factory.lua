@@ -125,6 +125,72 @@ function M.buildRow(parent, opt, ctx)
       ctx.rowRegistry[opt.id] = { opt = opt, row = row, control = btn, baseHeight = baseHeight }
     end
 
+  elseif rowType == 'color' then
+    row = g_ui.createWidget('BarbelOptRowColor', parent)
+    baseHeight = 22
+    local lbl = row:getChildById('label')
+    local swatch = row:getChildById('colorSwatch')
+    local cp = ctx.colorPicker
+    if lbl then lbl:setText(opt.label or opt.id) end
+    if swatch and cp then
+      local cur = cp.normalizeHex(ctx.getVal(opt)) or '#FFFFFF'
+      cp.applySwatch(swatch, cur)
+      swatch.onClick = function(self)
+        local currentHex = cp.normalizeHex(ctx.getVal(opt)) or '#FFFFFF'
+        cp.open(self, currentHex, function(pickedHex)
+          cp.applySwatch(self, pickedHex)
+          ctx.setVal(opt, pickedHex)
+          ctx.updateDependencies()
+        end)
+      end
+      ctx.rowRegistry[opt.id] = { opt = opt, row = row, control = swatch, baseHeight = baseHeight }
+    end
+    attachHelpTooltip(row, opt.tooltip)
+
+  elseif rowType == 'color_toggle' then
+    row = g_ui.createWidget('BarbelOptRowColorToggle', parent)
+    baseHeight = 22
+    local cb = row:getChildById('checkBox')
+    local swatch = row:getChildById('colorSwatch')
+    local cp = ctx.colorPicker
+    local cur = ctx.getVal(opt)
+    local curEnabled = type(cur) == 'table' and (cur.enabled == true) or false
+    local curColor = (cp and cp.normalizeHex(type(cur) == 'table' and cur.color or nil)) or '#FFFFFF'
+
+    if cb then
+      cb:setText(opt.label or opt.id)
+      ctx.setSyncing(true)
+      cb:setChecked(curEnabled)
+      ctx.setSyncing(false)
+    end
+    if swatch and cp then
+      cp.applySwatch(swatch, curColor)
+      swatch:setEnabled(curEnabled)
+      swatch.onClick = function(self)
+        local latest = ctx.getVal(opt)
+        local isEn = type(latest) == 'table' and (latest.enabled == true) or false
+        local latestHex = cp.normalizeHex(type(latest) == 'table' and latest.color or nil) or '#FFFFFF'
+        cp.open(self, latestHex, function(pickedHex)
+          cp.applySwatch(self, pickedHex)
+          ctx.setVal(opt, { enabled = isEn, color = pickedHex })
+          ctx.updateDependencies()
+        end)
+      end
+    end
+    if cb then
+      cb.onCheckChange = function(_, checked)
+        local latest = ctx.getVal(opt)
+        local latestHex = (cp and cp.normalizeHex(type(latest) == 'table' and latest.color or nil)) or '#FFFFFF'
+        if swatch and not swatch:isDestroyed() then
+          swatch:setEnabled(checked == true)
+        end
+        ctx.setVal(opt, { enabled = checked == true, color = latestHex })
+        ctx.updateDependencies()
+      end
+    end
+    ctx.rowRegistry[opt.id] = { opt = opt, row = row, control = cb, swatch = swatch, baseHeight = baseHeight }
+    attachHelpTooltip(row, opt.tooltip)
+
   elseif rowType == 'subheader' then
     row = g_ui.createWidget('BarbelOptSubHeader', parent)
     baseHeight = 16

@@ -35,10 +35,17 @@ end
 local installed = false
 local readyAt = 0
 local lastTriggerByKey = {}
+local lastDeathShotAt = 0
+local lastLevel = nil
+local lastBaseMagicLevel = nil
+local lastBaseSkills = {}
+local lastHealth = nil
 local lowHpArmed = true
 local pendingEvents = {}
-local origNotifOnShot = nil
-local origNotifOpenFolder = nil
+local notifHooks = {}
+
+-- Zakres prawdziwych skilli postaci (Fist=0 .. Fishing=6); pomija crit/leech/dodge/momentum
+local MAX_TRACKED_SKILL_ID = (Skill and Skill.Fishing) or 6
 
 local function isWindows()
   local osName = g_platform and g_platform.getOSName and g_platform.getOSName() or ''
@@ -116,23 +123,40 @@ local function sanitizeFilePart(s)
   return tostring(s or 'player'):gsub('[^%w_%-]', '_')
 end
 
+local function buildUniqueVirtualPath(name, lvl, tag)
+  local stamp = os.date('%Y%m%d_%H%M%S')
+  local baseName = string.format('%s_L%d_%s_%s', name, lvl, tag, stamp)
+  local fileName = baseName .. '.png'
+  local virtualPath = VIRTUAL_DIR .. '/' .. fileName
+  local suffix = 2
+  while g_resources.fileExists(virtualPath) and suffix <= 20 do
+    fileName = string.format('%s_%d.png', baseName, suffix)
+    virtualPath = VIRTUAL_DIR .. '/' .. fileName
+    suffix = suffix + 1
+  end
+  return fileName, virtualPath
+end
+
 function M.takeScreenshot(reasonLabel, isManual)
   ensureDir()
   local player = g_game.isOnline() and g_game.getLocalPlayer() or nil
   local name = sanitizeFilePart(player and player:getName() or 'Client')
   local lvl = player and player:getLevel() or 0
   local tag = sanitizeFilePart(reasonLabel or (isManual and 'Manual' or 'Event'))
-  local fileName = string.format('%s_L%d_%s_%s.png', name, lvl, tag, os.date('%Y%m%d_%H%M%S'))
-  local virtualPath = VIRTUAL_DIR .. '/' .. fileName
+  local fileName, virtualPath = buildUniqueVirtualPath(name, lvl, tag)
   local mapOnly = M.isMapOnly() and g_game.isOnline()
 
-  local ev = scheduleEvent(function()
+  local ev
+  ev = scheduleEvent(function()
+    pendingEvents[ev] = nil
     if mapOnly then
       g_app.doMapScreenshot(virtualPath)
     else
       g_app.doScreenshot(virtualPath)
     end
-    local verifyEv = scheduleEvent(function()
+    local verifyEv
+    verifyEv = scheduleEvent(function()
+      pendingEvents[verifyEv] = nil
       if g_resources.fileExists(virtualPath) then
         notifyUser(string.format('Screenshot saved: %s/%s', M.getNativeFolderPath(), fileName))
       else
@@ -140,56 +164,123 @@ function M.takeScreenshot(reasonLabel, isManual)
         notifyUser('Screenshot failed to save. Check xxxots.log or toggle "Only Capture Game Window".')
       end
     end, 300)
-    pendingEvents[#pendingEvents + 1] = verifyEv
+    pendingEvents[verifyEv] = true
   end, 50)
-  pendingEvents[#pendingEvents + 1] = ev
+  pendingEvents[ev] = true
 end
 
 local function triggerByKey(key, cooldownMs)
-  if not M.isEnabled() or not M.getEventEnabled(key) then return end
+  if not M.isEnabled() or not M.getEventEnabled(key) then return false end
   local now = g_clock.millis()
   local cd = cooldownMs or 3000
   if lastTriggerByKey[key] and (now - lastTriggerByKey[key]) < cd then
-    return
+    return false
+  end
+  -- Wspolna blokada dla DeathPvE i DeathPvP, aby jedna smierc nie robila 2 zrzutow
+  if key == 'DeathPvE' or key == 'DeathPvP' then
+    if (now - lastDeathShotAt) < 5000 then
+      return false
+    end
+    lastDeathShotAt = now
   end
   lastTriggerByKey[key] = now
   M.takeScreenshot(key, false)
+  return true
+end
+
+local function seedPlayerStats()
+  lastLevel = nil
+  lastBaseMagicLevel = nil
+  lastBaseSkills = {}
+  lastHealth = nil
+  lowHpArmed = true
+
+  if not g_game.isOnline() then return end
+  local player = g_game.getLocalPlayer()
+  if not player then return end
+
+  if player.getLevel then
+    local lvl = player:getLevel()
+    if lvl and lvl > 0 then lastLevel = lvl end
+  end
+  if player.getBaseMagicLevel then
+    local ml = player:getBaseMagicLevel()
+    if ml and ml >= 0 then lastBaseMagicLevel = ml end
+  end
+  if player.getSkillBaseLevel then
+    for id = 0, MAX_TRACKED_SKILL_ID do
+      local sk = player:getSkillBaseLevel(id)
+      if sk and sk >= 0 then lastBaseSkills[id] = sk end
+    end
+  end
+  if player.getHealth and player.getMaxHealth then
+    local hp = player:getHealth()
+    local maxHp = player:getMaxHealth()
+    if maxHp and maxHp > 0 then
+      lastHealth = hp
+      lowHpArmed = ((hp / maxHp) * 100) > 15
+    end
+  end
 end
 
 local function onServerTakeScreenshot(shotType)
   local ev = eventsById[shotType]
   if ev then
-    triggerByKey(ev.key, 3000)
+    local cd = (ev.key == 'LowHealth') and 30000 or ((ev.key == 'DeathPvE' or ev.key == 'DeathPvP' or ev.key == 'BossDefeated') and 5000 or 3000)
+    triggerByKey(ev.key, cd)
   end
 end
 
-local function onLevelChange(_, level, _, oldLevel)
-  if g_clock.millis() < readyAt then return end
-  if oldLevel and oldLevel > 0 and level and level > oldLevel then
+local function onLevelChange(_, level)
+  if not level or level <= 0 then return end
+  if g_clock.millis() < readyAt or lastLevel == nil then
+    lastLevel = level
+    return
+  end
+  local prev = lastLevel
+  lastLevel = level
+  if prev > 0 and level > prev then
     triggerByKey('LevelUp', 3000)
   end
 end
 
-local function onSkillChange(_, _, level, _, oldLevel)
-  if g_clock.millis() < readyAt then return end
-  if oldLevel and oldLevel > 0 and level and level > oldLevel then
+local function onBaseSkillChange(_, id, baseLevel)
+  if type(id) ~= 'number' or id < 0 or id > MAX_TRACKED_SKILL_ID then return end
+  if not baseLevel or baseLevel < 0 then return end
+  if g_clock.millis() < readyAt or lastBaseSkills[id] == nil then
+    lastBaseSkills[id] = baseLevel
+    return
+  end
+  local prev = lastBaseSkills[id]
+  lastBaseSkills[id] = baseLevel
+  if prev > 0 and baseLevel > prev then
     triggerByKey('SkillUp', 3000)
   end
 end
 
-local function onMagicLevelChange(_, level, _, oldLevel)
-  if g_clock.millis() < readyAt then return end
-  if oldLevel and oldLevel > 0 and level and level > oldLevel then
+local function onBaseMagicLevelChange(_, baseMagicLevel)
+  if not baseMagicLevel or baseMagicLevel < 0 then return end
+  if g_clock.millis() < readyAt or lastBaseMagicLevel == nil then
+    lastBaseMagicLevel = baseMagicLevel
+    return
+  end
+  local prev = lastBaseMagicLevel
+  lastBaseMagicLevel = baseMagicLevel
+  if prev > 0 and baseMagicLevel > prev then
     triggerByKey('SkillUp', 3000)
   end
 end
 
 local function onHealthChange(_, health, maxHealth)
-  if g_clock.millis() < readyAt or not maxHealth or maxHealth <= 0 then return end
+  if not maxHealth or maxHealth <= 0 then return end
+  local prev = lastHealth
+  lastHealth = health
+  if g_clock.millis() < readyAt then return end
+
   local pct = (health / maxHealth) * 100
   if pct > 35 then
     lowHpArmed = true
-  elseif lowHpArmed and pct > 0 and pct <= 15 then
+  elseif lowHpArmed and pct > 0 and pct <= 15 and (prev == nil or health < prev) then
     lowHpArmed = false
     triggerByKey('LowHealth', 30000)
   end
@@ -202,40 +293,70 @@ end
 local function onTextMessage(_, text)
   if g_clock.millis() < readyAt or type(text) ~= 'string' then return end
   local low = text:lower()
+  if low:find('loot of ', 1, true) == 1 then return end
+
   if low:find('earned the achievement', 1, true) then
     triggerByKey('Achievement', 3000)
-  elseif low:find('unlocked a new bestiary', 1, true) then
+  elseif low:find('unlocked a new bestiary', 1, true) or low:find('unlocked details for the creature', 1, true) then
     triggerByKey('BestiaryEntryUnlocked', 3000)
   elseif low:find('completed the bestiary', 1, true) then
     triggerByKey('BestiaryEntryCompleted', 3000)
-  elseif low:find('boss', 1, true) and low:find('defeated', 1, true) then
+  elseif low:find('you defeated the boss', 1, true) or low:find('boss has been defeated', 1, true) then
     triggerByKey('BossDefeated', 5000)
   end
 end
 
 function M.onGameStart()
   readyAt = g_clock.millis() + 2500
-  lowHpArmed = true
+  lastTriggerByKey = {}
+  lastDeathShotAt = 0
+  seedPlayerStats()
   ensureDir()
 end
 
 function M.onGameEnd()
-  for i = 1, #pendingEvents do
-    removeEvent(pendingEvents[i])
+  for ev in pairs(pendingEvents) do
+    removeEvent(ev)
   end
   pendingEvents = {}
+  lastLevel = nil
+  lastBaseMagicLevel = nil
+  lastBaseSkills = {}
+  lastHealth = nil
+  lowHpArmed = true
+end
+
+local function installNotifHook(target, fnName, replacement)
+  if type(target[fnName]) ~= 'function' then return end
+  notifHooks[fnName] = { orig = target[fnName], wrapper = replacement }
+  target[fnName] = replacement
+end
+
+local function uninstallNotifHooks(target)
+  if type(target) == 'table' then
+    for fnName, info in pairs(notifHooks) do
+      if target[fnName] == info.wrapper then
+        target[fnName] = info.orig
+      end
+    end
+  end
+  notifHooks = {}
 end
 
 function M.init()
   if installed then return end
   installed = true
   ensureDir()
+  if g_game.isOnline() then
+    readyAt = g_clock.millis() + 1000
+    seedPlayerStats()
+  end
 
   connect(LocalPlayer, {
     onTakeScreenshot = onServerTakeScreenshot,
     onLevelChange = onLevelChange,
-    onSkillChange = onSkillChange,
-    onMagicLevelChange = onMagicLevelChange,
+    onBaseSkillChange = onBaseSkillChange,
+    onBaseMagicLevelChange = onBaseMagicLevelChange,
     onHealthChange = onHealthChange,
   })
   connect(g_game, {
@@ -243,14 +364,17 @@ function M.init()
     onTextMessage = onTextMessage,
   })
 
-  if modules.game_notifications then
-    if type(modules.game_notifications.onScreenShot) == 'function' then
-      origNotifOnShot = modules.game_notifications.onScreenShot
-      modules.game_notifications.onScreenShot = function() end
-    end
-    if type(modules.game_notifications.OpenFolder) == 'function' then
-      origNotifOpenFolder = modules.game_notifications.OpenFolder
-      modules.game_notifications.OpenFolder = M.openFolder
+  -- Neutralizuje natywny game_notifications (zapobiega dublowaniu zrzutow i nadpisywaniu g_settings przy wylogowaniu)
+  local gn = modules.game_notifications
+  if type(gn) == 'table' then
+    local noop = function() end
+    installNotifHook(gn, 'onScreenShot', noop)
+    installNotifHook(gn, 'takeScreenshot', noop)
+    installNotifHook(gn, 'screenshot_onGameStart', noop)
+    installNotifHook(gn, 'screenshot_onGameEnd', noop)
+    installNotifHook(gn, 'OpenFolder', M.openFolder)
+    if type(gn.destroyOptionsModule) == 'function' then
+      pcall(gn.destroyOptionsModule)
     end
   end
 end
@@ -263,8 +387,8 @@ function M.terminate()
   disconnect(LocalPlayer, {
     onTakeScreenshot = onServerTakeScreenshot,
     onLevelChange = onLevelChange,
-    onSkillChange = onSkillChange,
-    onMagicLevelChange = onMagicLevelChange,
+    onBaseSkillChange = onBaseSkillChange,
+    onBaseMagicLevelChange = onBaseMagicLevelChange,
     onHealthChange = onHealthChange,
   })
   disconnect(g_game, {
@@ -272,12 +396,7 @@ function M.terminate()
     onTextMessage = onTextMessage,
   })
 
-  if modules.game_notifications then
-    if origNotifOnShot then modules.game_notifications.onScreenShot = origNotifOnShot end
-    if origNotifOpenFolder then modules.game_notifications.OpenFolder = origNotifOpenFolder end
-  end
-  origNotifOnShot = nil
-  origNotifOpenFolder = nil
+  uninstallNotifHooks(modules.game_notifications)
 end
 
 return M

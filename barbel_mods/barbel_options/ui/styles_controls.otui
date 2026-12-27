@@ -104,13 +104,12 @@ BarbelOptionsCard < UIWidget
   padding-left: 8
   padding-right: 8
   padding-bottom: 8
-  focusable: false
 
   Label
     id: cardTitle
     anchors.top: parent.top
     anchors.horizontalCenter: parent.horizontalCenter
-    margin-top: -19
+    margin-top: -22
     font: Verdana Bold-11px
     color: #dfdfdf
     text-auto-resize: true
@@ -121,7 +120,6 @@ BarbelOptionsCard < UIWidget
     anchors.top: parent.top
     anchors.left: parent.left
     anchors.right: parent.right
-    focusable: false
     layout:
       type: verticalBox
       spacing: 4
@@ -282,3 +280,66 @@ BarbelOptRowInfo < Panel
     color: #909090
     text-wrap: true
     text-auto-resize: true
+
+BarbelOptRowColor < Panel
+  height: 22
+  focusable: false
+  $disabled:
+    opacity: 0.55
+
+  UIWidget
+    id: helpIcon
+    image-source: /images/icons/show_gui_help_grey
+    size: 12 12
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 2
+    visible: false
+
+  BarbelColorSwatch
+    id: colorSwatch
+    anchors.right: helpIcon.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 6
+
+  Label
+    id: label
+    anchors.left: parent.left
+    anchors.right: colorSwatch.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 2
+    margin-right: 8
+    color: #dfdfdf
+    text-align: left
+
+BarbelOptRowColorToggle < Panel
+  height: 22
+  focusable: false
+  $disabled:
+    opacity: 0.55
+
+  UIWidget
+    id: helpIcon
+    image-source: /images/icons/show_gui_help_grey
+    size: 12 12
+    anchors.right: parent.right
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 2
+    visible: false
+
+  BarbelColorSwatch
+    id: colorSwatch
+    anchors.right: helpIcon.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-right: 6
+
+  QtCheckBox
+    id: checkBox
+    height: 16
+    anchors.left: parent.left
+    anchors.right: colorSwatch.left
+    anchors.verticalCenter: parent.verticalCenter
+    margin-left: 2
+    margin-right: 8
+    text-offset: 18 -1
+    color: #dfdfdf
