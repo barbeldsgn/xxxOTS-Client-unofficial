@@ -64,7 +64,7 @@ OTClient &nbsp;·&nbsp; Automatyczne aktualizacje przez Launcher
 > Poniższa lista przedstawia planowany kierunek rozwoju pakietu **BarbelMods**. Ma ona charakter orientacyjny — funkcje są wdrażane etapami bez sztywnych terminów, a ich kolejność i zakres mogą ulegać zmianom w trakcie prac.
 
 ### 🗺️ Mapa, nawigacja i markery
-- **Zestaw markerów Real Tibia + Custom** — przeniesienie i dopracowanie gotowych markerów z Real Tibii pod mapę XXXOTS.
+- **Uzupełnienie customowych markerów XXXOTS** — zestaw markerów z Real Tibii jest już gotowy; pozostało uzupełnienie brakujących markerów dla części stref customowych serwera.
 
 ### 📖 Bestiary, Bosstiary i Cyclopedia
 - **Opcjonalny Auto-Tracker Bestiary** — automatyczne śledzenie bitych potworów z możliwością włączenia/wyłączenia w opcjach.
