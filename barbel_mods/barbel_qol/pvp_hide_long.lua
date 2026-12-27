@@ -12,6 +12,12 @@ local savedState = nil
 
 local origExpertMode = nil
 local wrappedExpertMode = nil
+local origUnjustifiedToggle = nil
+local wrappedUnjustifiedToggle = nil
+local origUpdateDisplayedList = nil
+local wrappedUpdateDisplayedList = nil
+local origUpdateAvailableList = nil
+local wrappedUpdateAvailableList = nil
 local hookedExpertBtn = nil
 
 local function cancelApplyEvent()
@@ -65,6 +71,64 @@ local function getInventoryRoot()
   return nil
 end
 
+local function getUnjustifiedWidgets()
+  local upMod = modules and modules.game_unjustifiedpoints
+  if not upMod then
+    return nil, nil
+  end
+  local btn = upMod.unjustifiedPointsButton
+  if btn and btn:isDestroyed() then
+    btn = nil
+  end
+  local win = upMod.unjustifiedPointsWindow
+  if win and win:isDestroyed() then
+    win = nil
+  end
+  return btn, win
+end
+
+local function stripUnjustifiedFromMainPanelLists()
+  local mp = modules and modules.game_mainpanel
+  if not mp or not mp.optionPanel or mp.optionPanel:isDestroyed() then
+    return
+  end
+  local scrollArea = mp.optionPanel:getChildById('optionControlButtonsScrollArea')
+  if not scrollArea then
+    return
+  end
+
+  local displayedPanel = scrollArea:getChildById('panelDisplayedButtons')
+  local displayedList = displayedPanel and displayedPanel:getChildById('displayedButtonsList') or nil
+  if displayedList then
+    local item = displayedList:getChildById('unjustifiedPointsButton')
+    if item then
+      item:destroy()
+    end
+  end
+
+  local availablePanel = scrollArea:getChildById('panelAvailableButtons')
+  local availableList = availablePanel and availablePanel:getChildById('displayedAvailableButtonsList') or nil
+  if availableList then
+    local item = availableList:getChildById('unjustifiedPointsButton')
+    if item then
+      item:destroy()
+    end
+  end
+end
+
+local function refreshMainPanelButtonLists()
+  local mp = modules and modules.game_mainpanel
+  if not mp then
+    return
+  end
+  if type(mp.updateDisplayedButtonsList) == 'function' then
+    pcall(mp.updateDisplayedButtonsList)
+  end
+  if type(mp.updateAvailableButtonsList) == 'function' then
+    pcall(mp.updateAvailableButtonsList)
+  end
+end
+
 local function reloadMainPanel()
   if modules and modules.game_mainpanel and type(modules.game_mainpanel.reloadMainPanelSizes) == 'function' then
     modules.game_mainpanel.reloadMainPanelSizes()
@@ -100,11 +164,13 @@ local function hidePvpOnLong()
       boxesVisible[id] = box and box:isVisible() or false
     end
 
+    local upBtn = getUnjustifiedWidgets()
     savedState = {
       pvpOnVisible = pvpOn and pvpOn:isVisible() or true,
       expertOnVisible = expertOn and expertOn:isVisible() or true,
       pvpOffVisible = pvpOff and pvpOff:isVisible() or true,
       expertOffVisible = expertOff and expertOff:isVisible() or true,
+      unjustifiedBtnVisible = upBtn and upBtn:isVisible() or true,
       boxesVisible = boxesVisible,
       stopMarginTop = stopBtn and stopBtn:getMarginTop() or 0,
       iconsHeight = icons and icons:getHeight() or 18,
@@ -154,7 +220,17 @@ local function hidePvpOnLong()
     stopBtn:setMarginTop(6)
   end
 
+  local upBtn, upWin = getUnjustifiedWidgets()
+  if upWin and upWin:isVisible() then
+    upWin:close()
+  end
+  if upBtn then
+    upBtn:setOn(false)
+    upBtn:hide()
+  end
+
   isApplied = true
+  stripUnjustifiedFromMainPanelLists()
   reloadMainPanel()
 end
 
@@ -216,7 +292,16 @@ local function restorePvpLayout()
       end
     end
 
+    local upBtn = getUnjustifiedWidgets()
+    if upBtn then
+      upBtn:setVisible(savedState and savedState.unjustifiedBtnVisible ~= false)
+    end
+
+    isApplied = false
+    savedState = nil
+    refreshMainPanelButtonLists()
     reloadMainPanel()
+    return
   end
 
   isApplied = false
@@ -289,6 +374,45 @@ function M.init()
     end
     invMod.expertMode = wrappedExpertMode
   end
+
+  local upMod = modules and modules.game_unjustifiedpoints
+  if upMod and type(upMod.toggle) == 'function' then
+    origUnjustifiedToggle = upMod.toggle
+    wrappedUnjustifiedToggle = function(...)
+      if isApplied and isXxxotsLongWorld() then
+        return
+      end
+      return origUnjustifiedToggle(...)
+    end
+    upMod.toggle = wrappedUnjustifiedToggle
+  end
+
+  local mp = modules and modules.game_mainpanel
+  if mp then
+    if type(mp.updateDisplayedButtonsList) == 'function' then
+      origUpdateDisplayedList = mp.updateDisplayedButtonsList
+      wrappedUpdateDisplayedList = function(...)
+        local res = origUpdateDisplayedList(...)
+        if isApplied and isXxxotsLongWorld() then
+          xpcall(stripUnjustifiedFromMainPanelLists, debug.traceback)
+        end
+        return res
+      end
+      mp.updateDisplayedButtonsList = wrappedUpdateDisplayedList
+    end
+
+    if type(mp.updateAvailableButtonsList) == 'function' then
+      origUpdateAvailableList = mp.updateAvailableButtonsList
+      wrappedUpdateAvailableList = function(...)
+        local res = origUpdateAvailableList(...)
+        if isApplied and isXxxotsLongWorld() then
+          xpcall(stripUnjustifiedFromMainPanelLists, debug.traceback)
+        end
+        return res
+      end
+      mp.updateAvailableButtonsList = wrappedUpdateAvailableList
+    end
+  end
 end
 
 function M.onGameStart()
@@ -317,8 +441,29 @@ function M.terminate()
     invMod.expertMode = origExpertMode
   end
 
+  local upMod = modules and modules.game_unjustifiedpoints
+  if upMod and origUnjustifiedToggle and upMod.toggle == wrappedUnjustifiedToggle then
+    upMod.toggle = origUnjustifiedToggle
+  end
+
+  local mp = modules and modules.game_mainpanel
+  if mp then
+    if origUpdateDisplayedList and mp.updateDisplayedButtonsList == wrappedUpdateDisplayedList then
+      mp.updateDisplayedButtonsList = origUpdateDisplayedList
+    end
+    if origUpdateAvailableList and mp.updateAvailableButtonsList == wrappedUpdateAvailableList then
+      mp.updateAvailableButtonsList = origUpdateAvailableList
+    end
+  end
+
   origExpertMode = nil
   wrappedExpertMode = nil
+  origUnjustifiedToggle = nil
+  wrappedUnjustifiedToggle = nil
+  origUpdateDisplayedList = nil
+  wrappedUpdateDisplayedList = nil
+  origUpdateAvailableList = nil
+  wrappedUpdateAvailableList = nil
 end
 
 return M

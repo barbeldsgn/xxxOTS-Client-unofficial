@@ -111,7 +111,7 @@ end
 
 -- Przeladowuje na czysto wszystkie moduly barbel_* bez wylogowywania postaci
 function BarbelLib.reloadAll()
-  local order = { 'barbel_wiki', 'barbel_lib', 'barbel_minimap', 'barbel_qol', 'barbel_bestiary', 'barbel_bosstiary' }
+  local order = { 'barbel_wiki', 'barbel_lib', 'barbel_options', 'barbel_minimap', 'barbel_stash', 'barbel_qol', 'barbel_bestiary', 'barbel_bosstiary' }
   local reloaded, loaded, failed = 0, 0, 0
 
   for i = 1, #order do

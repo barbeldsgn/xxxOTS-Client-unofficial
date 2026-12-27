@@ -1,0 +1,11 @@
+Module
+  name: barbel_options
+  description: Przebudowane okno Options (100% EN, karty, modulowy rejestr, draft Apply/Ok/Cancel)
+  author: Barbel
+  sandboxed: true
+  autoload: false
+  reloadable: true
+  dependencies: [ client_options, barbel_lib ]
+  scripts: [ barbel_options ]
+  @onLoad: init()
+  @onUnload: terminate()

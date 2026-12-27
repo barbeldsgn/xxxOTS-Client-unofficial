@@ -1,0 +1,11 @@
+Module
+  name: barbel_stash
+  description: Rozbudowane okno Supply Stash z filtrami, kategoriami, cenami NPC/Market i znacznikami
+  author: Barbel
+  sandboxed: true
+  autoload: false
+  reloadable: true
+  dependencies: [ game_interface, barbel_wiki, barbel_lib ]
+  scripts: [ barbel_stash ]
+  @onLoad: init()
+  @onUnload: terminate()
