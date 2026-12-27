@@ -205,6 +205,13 @@ local function nameAsc(a, b)
   return aName < bName
 end
 
+local function compareLowestNonZeroFirst(va, vb, a, b)
+  if va == vb then return nameAsc(a, b) end
+  if va <= 0 then return false end
+  if vb <= 0 then return true end
+  return va < vb
+end
+
 local function makeComparator(sortBy, dataProvider, traderKey)
   if sortBy == 'Name (Z-A)' then
     return function(a, b)
@@ -233,8 +240,7 @@ local function makeComparator(sortBy, dataProvider, traderKey)
     return function(a, b)
       local va = dataProvider.getNpcPriceForTrader(a.meta, traderKey) * a.amount
       local vb = dataProvider.getNpcPriceForTrader(b.meta, traderKey) * b.amount
-      if va == vb then return nameAsc(a, b) end
-      return va < vb
+      return compareLowestNonZeroFirst(va, vb, a, b)
     end
   elseif sortBy == 'Highest Market Total Value' then
     return function(a, b)
@@ -247,8 +253,7 @@ local function makeComparator(sortBy, dataProvider, traderKey)
     return function(a, b)
       local va = (a.meta.marketPrice or 0) * a.amount
       local vb = (b.meta.marketPrice or 0) * b.amount
-      if va == vb then return nameAsc(a, b) end
-      return va < vb
+      return compareLowestNonZeroFirst(va, vb, a, b)
     end
   elseif sortBy == 'Highest NPC Value' then
     return function(a, b)
@@ -261,8 +266,7 @@ local function makeComparator(sortBy, dataProvider, traderKey)
     return function(a, b)
       local va = dataProvider.getNpcPriceForTrader(a.meta, traderKey)
       local vb = dataProvider.getNpcPriceForTrader(b.meta, traderKey)
-      if va == vb then return nameAsc(a, b) end
-      return va < vb
+      return compareLowestNonZeroFirst(va, vb, a, b)
     end
   elseif sortBy == 'Highest Market Value' then
     return function(a, b)
@@ -275,8 +279,7 @@ local function makeComparator(sortBy, dataProvider, traderKey)
     return function(a, b)
       local va = a.meta.marketPrice or 0
       local vb = b.meta.marketPrice or 0
-      if va == vb then return nameAsc(a, b) end
-      return va < vb
+      return compareLowestNonZeroFirst(va, vb, a, b)
     end
   end
   return nameAsc

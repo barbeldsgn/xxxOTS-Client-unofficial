@@ -34,9 +34,13 @@ local function buildItemTooltip(entry)
   end
   if marketUnit > 0 then
     lines[#lines + 1] = string.format('Market: %s gp (%s gp each)', fmt(marketUnit * entry.amount), fmt(marketUnit))
+  else
+    lines[#lines + 1] = 'Market: 0 gp'
   end
   if npcUnit > 0 then
     lines[#lines + 1] = string.format('NPC: %s gp (%s gp each)', fmt(npcUnit * entry.amount), fmt(npcUnit))
+  else
+    lines[#lines + 1] = 'NPC: 0 gp'
   end
   if meta and meta.isDeliveryPool then
     local activeDeliv = ctx.DataProvider.getActiveDeliveryInfo(entry.itemId)

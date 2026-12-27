@@ -86,6 +86,9 @@ M.DEFAULTS = {
     colorItemsByValue = true,
     pricePriority = { 'cyclopedia', 'market', 'npc' },
     priceMode = 'total',
+    showValueSummary = true,
+    valueSummaryColor = '#F5A623',
+    valueSummaryPriority = { 'cyclopedia', 'market', 'npc' },
     tiers = {
       { id = 't1', label = 'Common',    enabled = true, minValue = 50,     color = '#AAAAAA' },
       { id = 't2', label = 'Uncommon',  enabled = true, minValue = 1000,   color = '#00EB00' },
