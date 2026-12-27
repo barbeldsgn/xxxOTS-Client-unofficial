@@ -50,7 +50,8 @@ local function isCursorOverHudStatusIcon()
     if id == 'maininventorypanel' then
       -- Nie blokuj tooltipow z paska statusow w ekwipunku, tylko na HUD przy pasku HP
       return false
-    elseif id == 'icons' or id == 'manashield' or id == 'harmony' or id == 'serene' then
+    elseif id == 'icons' or id == 'manashield' or id == 'harmony' or id == 'serene'
+      or id:find('^stateicon_') or id:find('statusIcon', 1, true) or id:find('healthCircle', 1, true) then
       insideStatus = true
     end
     cur = cur:getParent()

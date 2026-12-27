@@ -144,11 +144,31 @@ local function computeItemValue(itemId, qty, lootCfg)
   return BarbelLib.ItemPrices.getStackPriceByPriority(itemId, qty, priority)
 end
 
+local function formatGpNumber(num)
+  local s = tostring(math.floor(tonumber(num) or 0))
+  return s:reverse():gsub('(%d%d%d)', '%1 '):reverse():gsub('^%s+', '')
+end
+
+local function computeSummaryStackValue(itemId, qty, lootCfg)
+  if not itemId or itemId <= 0 then
+    return 0
+  end
+  if not BarbelLib or not BarbelLib.ItemPrices then
+    return 0
+  end
+  local priority = (lootCfg and type(lootCfg.valueSummaryPriority) == 'table' and #lootCfg.valueSummaryPriority > 0)
+    and lootCfg.valueSummaryPriority
+    or (lootCfg and type(lootCfg.pricePriority) == 'table' and #lootCfg.pricePriority > 0 and lootCfg.pricePriority)
+    or { 'cyclopedia', 'market', 'npc' }
+  return BarbelLib.ItemPrices.getStackPriceByPriority(itemId, qty, priority)
+end
+
 -- Tor glowny: tekst zawiera tokeny {clientId|itemLabel}
-local function formatTokenizedBody(body, lootCfg, baseColor)
+local function formatTokenizedBody(body, lootCfg, baseColor, wantSummary)
   local parts = {}
   local pos = 1
   local len = #body
+  local totalSummary = 0
 
   while pos <= len do
     local s, e, idStr, label = body:find('{(%d+)|([^}]*)}', pos)
@@ -165,20 +185,24 @@ local function formatTokenizedBody(body, lootCfg, baseColor)
     local itemId = tonumber(idStr)
     local qty = extractCount(label)
     local val = computeItemValue(itemId, qty, lootCfg)
+    if wantSummary then
+      totalSummary = totalSummary + computeSummaryStackValue(itemId, qty, lootCfg)
+    end
     local col = pickTierColor(val, lootCfg, baseColor)
     parts[#parts + 1] = wrapColor(label, col)
     pos = e + 1
   end
 
-  return table.concat(parts)
+  return table.concat(parts), totalSummary
 end
 
 -- Tor zapasowy: plain text rozdzielany przecinkami (z poszanowaniem nawiasow)
-local function formatPlainBody(body, lootCfg, baseColor)
+local function formatPlainBody(body, lootCfg, baseColor, wantSummary)
   local parts = {}
   local depth = 0
   local tokenStart = 1
   local len = #body
+  local totalSummary = 0
 
   local function flushToken(tokenStr, sep)
     local lead, core, trail = tokenStr:match('^(%s*)(.-)(%s*)$')
@@ -193,6 +217,9 @@ local function formatPlainBody(body, lootCfg, baseColor)
         local itemId = resolveItemIdByName(core)
         local qty = extractCount(core)
         local val = computeItemValue(itemId, qty, lootCfg)
+        if wantSummary then
+          totalSummary = totalSummary + computeSummaryStackValue(itemId, qty, lootCfg)
+        end
         local col = pickTierColor(val, lootCfg, baseColor)
         parts[#parts + 1] = wrapColor(core, col)
       end
@@ -221,7 +248,7 @@ local function formatPlainBody(body, lootCfg, baseColor)
     flushToken(body:sub(tokenStart), nil)
   end
 
-  return table.concat(parts)
+  return table.concat(parts), totalSummary
 end
 
 -- Formatuje cala linie lootu do skladni setColoredText("{tekst, #RRGGBB}...").
@@ -255,16 +282,24 @@ function M.format(rawText, cfg, mode)
     end
   end
 
+  local wantSummary = (lootCfg ~= nil) and (lootCfg.showValueSummary == true)
   local bodyStr = ''
+  local totalSummary = 0
   if body ~= '' then
     if body:find('{', 1, true) and body:find('|', 1, true) then
-      bodyStr = formatTokenizedBody(body, lootCfg, baseColor)
+      bodyStr, totalSummary = formatTokenizedBody(body, lootCfg, baseColor, wantSummary)
     else
-      bodyStr = formatPlainBody(body, lootCfg, baseColor)
+      bodyStr, totalSummary = formatPlainBody(body, lootCfg, baseColor, wantSummary)
     end
   end
 
-  return headerStr .. bodyStr, baseColor
+  local summaryStr = ''
+  if wantSummary and totalSummary > 0 then
+    local sumColor = (lootCfg and lootCfg.valueSummaryColor) or '#F5A623'
+    summaryStr = wrapColor(' [' .. formatGpNumber(totalSummary) .. ' gp]', sumColor)
+  end
+
+  return headerStr .. bodyStr .. summaryStr, baseColor
 end
 
 function M.invalidateCache()

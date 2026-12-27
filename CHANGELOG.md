@@ -6,6 +6,19 @@
 
 ---
 
+## `v0.3.1` [2026-12-28]
+
+**Podsumowanie loota z potwora oraz poprawki Stasha i tooltipów HUD**
+
+### ✨ Nowości
+* **`barbel_chat`:** dodano podsumowanie wartości loota z potwora wraz z konfiguracją w oknie `Options`.
+
+### 🐛 Naprawiono
+* **`barbel_stash`:** poprawiono segregowanie/sortowanie przedmiotów o wartości `0 gp`.
+* **`barbel_qol`:** poprawiono ukrywanie tooltipa na ikonach HUD wyświetlanych na ekranie.
+
+---
+
 ## `v0.3.0` [2026-12-28]
 
 **Rozszerzenia czatu, globalna lootlista QuickLoot, globalny guard pól tekstowych oraz duży pakiet nowości QoL i Options**

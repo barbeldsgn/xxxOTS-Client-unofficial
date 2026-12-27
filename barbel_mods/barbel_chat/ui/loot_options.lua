@@ -577,7 +577,107 @@ function M.register(opts, ownerId, settingsMod, defaultsMod, saveAndNotify)
     })
   end
 
-  -- 4. Maintenance
+  -- 4. Value Summary
+  opts.registerGroup({
+    id = 'barbel_chat_loot_summary',
+    owner = ownerId,
+    targetId = 'chat_loot_log',
+    title = 'Value Summary',
+    order = 35,
+  })
+
+  opts.registerOption({
+    id = 'barbel_chat_loot_valSummary',
+    groupId = 'barbel_chat_loot_summary',
+    owner = ownerId,
+    type = 'color_toggle',
+    label = 'Show total loot value summary',
+    tooltip = 'Appends total gold value of all dropped items (e.g. [12 450 gp]) at the end of each loot line.',
+    order = 10,
+    get = function()
+      local l = settingsMod.get().lootLog
+      return { enabled = l.showValueSummary == true, color = l.valueSummaryColor or '#F5A623' }
+    end,
+    set = function(val)
+      local l = settingsMod.get().lootLog
+      if type(val) == 'table' then
+        l.showValueSummary = (val.enabled == true)
+        if type(val.color) == 'string' and val.color ~= '' then
+          l.valueSummaryColor = val.color
+        end
+      end
+      saveAndNotify()
+    end,
+  })
+
+  opts.registerOption({
+    id = 'barbel_chat_loot_valSummaryPriority',
+    groupId = 'barbel_chat_loot_summary',
+    owner = ownerId,
+    type = 'custom',
+    order = 20,
+    dependsOn = { key = 'barbel_chat_loot_valSummary', field = 'enabled', equals = true },
+    get = function()
+      local prio = settingsMod.get().lootLog.valueSummaryPriority
+      if type(prio) == 'table' then
+        return prio
+      end
+      return { 'cyclopedia', 'market', 'npc' }
+    end,
+    set = function(val)
+      if type(val) == 'table' then
+        settingsMod.get().lootLog.valueSummaryPriority = val
+        saveAndNotify()
+      end
+    end,
+    build = function(parent)
+      local row = g_ui.createWidget('Panel', parent)
+      row:setHeight(24)
+
+      local btn = g_ui.createWidget('QtButton', row)
+      btn:setId('setSumPrioBtn')
+      btn:setText('Set Priority')
+      btn:setSize({ width = 110, height = 20 })
+      btn:addAnchor(AnchorRight, 'parent', AnchorRight)
+      btn:addAnchor(AnchorVerticalCenter, 'parent', AnchorVerticalCenter)
+      btn:setMarginRight(20)
+
+      local lbl = g_ui.createWidget('Label', row)
+      lbl:setId('sumPrioLbl')
+      lbl:setText('Price priority')
+      lbl:setColor('#dfdfdf')
+      lbl:addAnchor(AnchorLeft, 'parent', AnchorLeft)
+      lbl:addAnchor(AnchorRight, 'setSumPrioBtn', AnchorLeft)
+      lbl:addAnchor(AnchorVerticalCenter, 'parent', AnchorVerticalCenter)
+      lbl:setMarginLeft(2)
+      lbl:setMarginRight(8)
+
+      local function syncLabel(list)
+        lbl:setTooltip('Current order: ' .. formatPrioritySummary(list))
+      end
+
+      local cur = type(opts.getDraftValue) == 'function' and opts.getDraftValue('barbel_chat_loot_valSummaryPriority') or settingsMod.get().lootLog.valueSummaryPriority
+      syncLabel(cur)
+
+      btn.onClick = function()
+        local latest = opts.getDraftValue('barbel_chat_loot_valSummaryPriority')
+        openPriorityPopup(latest, function(newList)
+          syncLabel(newList)
+          opts.setDraft('barbel_chat_loot_valSummaryPriority', newList)
+        end)
+      end
+
+      row._syncSumPrio = syncLabel
+      return row
+    end,
+    refresh = function(row, curVal)
+      if row and not row:isDestroyed() and type(row._syncSumPrio) == 'function' then
+        row._syncSumPrio(curVal)
+      end
+    end,
+  })
+
+  -- 5. Maintenance
   opts.registerGroup({
     id = 'barbel_chat_loot_maint',
     owner = ownerId,
@@ -604,6 +704,9 @@ function M.register(opts, ownerId, settingsMod, defaultsMod, saveAndNotify)
       local defPrio = ldef.pricePriority or { 'cyclopedia', 'market', 'npc' }
       opts.setDraft('barbel_chat_loot_priority', { defPrio[1], defPrio[2], defPrio[3] })
       opts.setDraft('barbel_chat_loot_priceMode', ldef.priceMode)
+      opts.setDraft('barbel_chat_loot_valSummary', { enabled = ldef.showValueSummary == true, color = ldef.valueSummaryColor or '#F5A623' })
+      local defSumPrio = ldef.valueSummaryPriority or { 'cyclopedia', 'market', 'npc' }
+      opts.setDraft('barbel_chat_loot_valSummaryPriority', { defSumPrio[1], defSumPrio[2], defSumPrio[3] })
       for i = 1, #ldef.tiers do
         local td = ldef.tiers[i]
         opts.setDraft('barbel_chat_loot_tier_' .. i, {
