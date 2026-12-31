@@ -44,7 +44,7 @@ return {
     {
       from = 3001,
       to = nil,
-      multiplier = 3
+      multiplier = 1.5
     }
   },
   skill = 3,

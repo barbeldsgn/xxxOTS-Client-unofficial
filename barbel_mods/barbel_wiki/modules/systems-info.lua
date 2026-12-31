@@ -5,7 +5,7 @@ return {
     name = "Rate i stage doświadczenia",
     summary = "Doświadczenie liczone jest wg stage'y zależnych od poziomu, skille i magic level mają stały mnożnik x3.",
     details = {
-      "EXP: poziomy 1–8 x20, 9–50 x36, 51–250 x24, 251–500 x12, 501–1000 x9, 1001–2000 x6, 2001–2500 x5, 2501–3000 x4, od 3001 x3.",
+      "EXP: poziomy 1–8 x20, 9–50 x36, 51–250 x24, 251–500 x12, 501–1000 x9, 1001–2000 x6, 2001–2500 x5, 2501–3000 x4, od 3001 x1.5.",
       "Skille (miecz, topór, maczuga, dystans, tarcza, fist): x3 na każdym poziomie skilla.",
       "Magic level: x3 na każdym poziomie.",
       "Loot: x2, respawn potworów: x1 (standard).",
@@ -20,7 +20,7 @@ return {
       ["exp_lvl_1001-2000"] = "x6",
       ["exp_lvl_2001-2500"] = "x5",
       ["exp_lvl_2501-3000"] = "x4",
-      ["exp_lvl_3001+"] = "x3",
+      ["exp_lvl_3001+"] = "x1.5",
       skill = "x3",
       magic = "x3",
       loot = "x2",
